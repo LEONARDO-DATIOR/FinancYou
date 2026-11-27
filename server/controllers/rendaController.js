@@ -1,0 +1,13 @@
+const rendaService = require("../services/rendaService");
+
+async function list(_request, response) {
+  const rendas = await rendaService.list();
+  return response.json(rendas);
+}
+
+async function create(request, response) {
+  const renda = await rendaService.create(request.body);
+  return response.status(201).json(renda);
+}
+
+module.exports = { list, create };

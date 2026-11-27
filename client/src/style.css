@@ -74,6 +74,39 @@ select {
   font-size: 13px;
 }
 
+.main-nav {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid #e6ebe6;
+}
+
+.main-nav a {
+  position: relative;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+  color: var(--green-dark);
+}
+
+.main-nav a.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--green);
+  content: "";
+}
+
 .intro {
   padding: 48px 0 30px;
 }
@@ -109,6 +142,87 @@ h1 {
   font-size: 15px;
 }
 
+.home-intro {
+  padding: 64px 0 42px;
+}
+
+.home-intro h1 {
+  max-width: 640px;
+  font-size: clamp(34px, 5vw, 48px);
+}
+
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 26px;
+}
+
+.primary-link,
+.secondary-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.primary-link {
+  gap: 10px;
+  padding: 0 17px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  transition: background 150ms ease;
+}
+
+.primary-link:hover {
+  background: var(--green-dark);
+}
+
+.secondary-link {
+  color: var(--green-dark);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-panel {
+  display: grid;
+  min-height: 150px;
+  align-content: center;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.summary-panel .eyebrow {
+  margin-bottom: 0;
+}
+
+.summary-panel > strong {
+  color: #25332b;
+  font-family: "Manrope", sans-serif;
+  font-size: 27px;
+  line-height: 1.2;
+}
+
+.total-summary > strong {
+  color: var(--green-dark);
+}
+
+.summary-panel > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.9fr);
@@ -126,6 +240,14 @@ h1 {
 .list-panel {
   min-height: 300px;
   padding: 25px 26px;
+}
+
+.full-list {
+  margin-bottom: 16px;
+}
+
+.form-page {
+  max-width: 560px;
 }
 
 .panel-heading {
@@ -330,6 +452,10 @@ footer {
   .intro {
     padding-top: 36px;
   }
+
+  .home-intro {
+    padding: 48px 0 34px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -341,6 +467,31 @@ footer {
     max-width: 150px;
     font-size: 11px;
     text-align: right;
+  }
+
+  .main-nav {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .main-nav a {
+    font-size: 12px;
+  }
+
+  .home-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summary-panel {
+    min-height: 130px;
+    padding: 20px;
   }
 
   .list-panel,

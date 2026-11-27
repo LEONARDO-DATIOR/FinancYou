@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+
+function getPage(pathname = window.location.pathname) {
+  if (pathname === "/cadastro") return "cadastro";
+  if (pathname === "/rendas") return "rendas";
+  return "inicio";
+}
+
+export function useNavigation() {
+  const [page, setPage] = useState(() => getPage());
+
+  useEffect(() => {
+    function syncPage() {
+      setPage(getPage());
+    }
+
+    window.addEventListener("popstate", syncPage);
+    return () => window.removeEventListener("popstate", syncPage);
+  }, []);
+
+  function goTo(path) {
+    window.history.pushState({}, "", path);
+    setPage(getPage(path));
+    window.scrollTo(0, 0);
+  }
+
+  function navigate(event, path) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    goTo(path);
+  }
+
+  return { page, navigate, goTo };
+}
