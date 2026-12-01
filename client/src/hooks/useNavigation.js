@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 function getPage(pathname = window.location.pathname) {
   if (pathname === "/cadastro") return "cadastro";
+  if (pathname === "/cadastro-despesa") return "cadastro-despesa";
   if (pathname === "/rendas") return "rendas";
   return "inicio";
 }

@@ -26,7 +26,7 @@ export default function AppShell({ page, navigate, error, success, children }) {
       <Navigation page={page} navigate={navigate} />
 
       {error && <Notice tone="error">{error}</Notice>}
-      {success && page === "rendas" && (
+      {success && (page === "rendas" || page === "cadastro-despesa") && (
         <Notice tone="success">{success}</Notice>
       )}
 

@@ -26,7 +26,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -380,14 +381,44 @@ h2 {
   font-size: 13px;
 }
 
+.form-panel textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 11px;
+  border: 1px solid #e3e8e3;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #28332c;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.form-panel textarea::placeholder {
+  color: #a4aca6;
+}
+
 .form-panel input:focus,
-.form-panel select:focus {
+.form-panel select:focus,
+.form-panel textarea:focus {
   border-color: #69a282;
   box-shadow: 0 0 0 3px rgb(39 116 81 / 10%);
 }
 
 .form-panel input::placeholder {
   color: #a4aca6;
+}
+
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  flex-direction: row;
+}
+
+.checkbox-label input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 
 .form-row {

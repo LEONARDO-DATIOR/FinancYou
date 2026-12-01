@@ -1,0 +1,117 @@
+export default function ExpenseForm({
+  form,
+  categorias,
+  loadingCategorias,
+  saving,
+  updateForm,
+  onSubmit,
+}) {
+  return (
+    <section
+      className="panel form-panel form-page"
+      aria-labelledby="expense-form-title"
+    >
+      <h2 id="expense-form-title">Dados da despesa</h2>
+      <form onSubmit={onSubmit}>
+        <label>
+          Nome
+          <input
+            name="Nome"
+            value={form.Nome}
+            onChange={updateForm}
+            placeholder="Ex.: Compras do mês"
+            maxLength={120}
+            required
+          />
+        </label>
+        <label>
+          Motivo
+          <textarea
+            name="Motivo"
+            value={form.Motivo}
+            onChange={updateForm}
+            placeholder="Descreva o motivo da despesa"
+            maxLength={500}
+            rows="3"
+            required
+          />
+        </label>
+        <div className="form-row">
+          <label>
+            Data
+            <input
+              type="date"
+              name="Data"
+              value={form.Data}
+              onChange={updateForm}
+              required
+            />
+          </label>
+          <label>
+            Valor (R$)
+            <input
+              type="number"
+              name="Valor"
+              value={form.Valor}
+              onChange={updateForm}
+              placeholder="0,00"
+              min="0.01"
+              step="0.01"
+              required
+            />
+          </label>
+        </div>
+        <div className="form-row">
+          <label>
+            Forma de pagamento
+            <select
+              name="FormaDePagamento"
+              value={form.FormaDePagamento}
+              onChange={updateForm}
+            >
+              <option value="Credito">Crédito</option>
+              <option value="Debito">Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Pix">Pix</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </label>
+          <label>
+            Categoria
+            <select
+              name="CategoriaID"
+              value={form.CategoriaID}
+              onChange={updateForm}
+              disabled={loadingCategorias || categorias.length === 0}
+              required
+            >
+              {categorias.length === 0 && (
+                <option value="">
+                  {loadingCategorias ? "Carregando..." : "Nenhuma categoria"}
+                </option>
+              )}
+              {categorias.map((categoria) => (
+                <option key={categoria.ID} value={String(categoria.ID)}>
+                  {categoria.Nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            name="Previsto"
+            checked={form.Previsto}
+            onChange={updateForm}
+          />
+          Despesa prevista
+        </label>
+        <button type="submit" disabled={saving || loadingCategorias}>
+          {saving ? "Salvando..." : "Cadastrar despesa"}
+        </button>
+      </form>
+    </section>
+  );
+}

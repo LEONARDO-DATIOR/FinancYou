@@ -1,6 +1,11 @@
 const links = [
   { path: "/", page: "inicio", label: "Início" },
   { path: "/cadastro", page: "cadastro", label: "Cadastrar renda" },
+  {
+    path: "/cadastro-despesa",
+    page: "cadastro-despesa",
+    label: "Cadastrar despesa",
+  },
   { path: "/rendas", page: "rendas", label: "Listagem" },
 ];
 
