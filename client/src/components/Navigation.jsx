@@ -6,7 +6,7 @@ const links = [
     page: "cadastro-despesa",
     label: "Cadastrar despesa",
   },
-  { path: "/rendas", page: "rendas", label: "Listagem" },
+  { path: "/listagem", page: "listagem", label: "Listagem" },
 ];
 
 export default function Navigation({ page, navigate }) {

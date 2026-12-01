@@ -68,10 +68,10 @@ export function useDespesaForm() {
     setSaving(true);
 
     try {
-      await createDespesa(form);
+      const created = await createDespesa(form);
       resetForm();
       setSuccess("Despesa cadastrada com sucesso.");
-      return true;
+      return created;
     } catch (createError) {
       setError(createError.message);
       return false;

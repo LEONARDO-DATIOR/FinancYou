@@ -189,7 +189,7 @@ h1 {
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -217,6 +217,11 @@ h1 {
 
 .total-summary > strong {
   color: var(--green-dark);
+}
+
+.expense-summary .eyebrow,
+.expense-summary > strong {
+  color: #b83232;
 }
 
 .summary-panel > span {
@@ -318,6 +323,18 @@ h2 {
   font-size: 21px;
 }
 
+.despesa-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff0ef;
+  color: #c43b35;
+  font-size: 21px;
+}
+
 .income-details {
   display: grid;
   min-width: 0;
@@ -339,6 +356,13 @@ h2 {
 .income-value {
   margin-left: auto;
   color: var(--green-dark);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.despesa-value {
+  margin-left: auto;
+  color: #c43b35;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -478,6 +502,10 @@ footer {
 @media (max-width: 760px) {
   .content-grid {
     grid-template-columns: 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .intro {

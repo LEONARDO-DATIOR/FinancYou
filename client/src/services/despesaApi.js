@@ -13,6 +13,10 @@ export function fetchCategorias() {
   return request("/api/categorias");
 }
 
+export function fetchDespesas() {
+  return request("/api/despesas");
+}
+
 export function createDespesa(despesa) {
   return request("/api/despesas", {
     method: "POST",

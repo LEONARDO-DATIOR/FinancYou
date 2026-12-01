@@ -1,6 +1,6 @@
 # FinancYou
 
-Aplicação simples para consultar e cadastrar rendas, com API em Node.js/Express, interface em React e banco PostgreSQL no Supabase.
+Aplicação simples para consultar e cadastrar rendas e despesas, com API em Node.js/Express, interface em React e banco PostgreSQL no Supabase.
 
 ## Requisitos
 
