@@ -451,6 +451,38 @@ h2 {
   gap: 12px;
 }
 
+.category-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.category-select-row {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+
+.category-select-row select {
+  flex: 1;
+}
+
+.form-panel .category-add-button {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  margin: 0;
+  border: 1px solid #cfe0d3;
+  background: #eff6f0;
+  color: var(--green-dark);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.form-panel .category-add-button:hover {
+  background: #e2efe5;
+}
+
 .form-panel button {
   height: 44px;
   margin-top: 2px;
@@ -471,6 +503,107 @@ h2 {
 .form-panel button:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+.category-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(26 49 34 / 18%);
+}
+
+.category-dialog::backdrop {
+  background: rgb(24 37 29 / 45%);
+}
+
+.category-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.category-dialog-heading h2 {
+  margin: 0;
+}
+
+.category-dialog-close {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f4f1;
+  color: #414b44;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.category-dialog-close:hover:not(:disabled) {
+  background: #e5ebe6;
+}
+
+.category-dialog form,
+.category-dialog label {
+  display: grid;
+  gap: 8px;
+}
+
+.category-dialog form {
+  gap: 16px;
+}
+
+.category-dialog label {
+  color: #414b44;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-dialog input:not([type="checkbox"]),
+.category-dialog select {
+  width: 100%;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid #e3e8e3;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #28332c;
+  font-size: 13px;
+}
+
+.category-dialog input:focus,
+.category-dialog select:focus {
+  border-color: #69a282;
+  box-shadow: 0 0 0 3px rgb(39 116 81 / 10%);
+}
+
+.category-dialog .checkbox-label input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.category-dialog form > button {
+  height: 44px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.category-dialog form > button:hover:not(:disabled) {
+  background: var(--green-dark);
 }
 
 .notice {
@@ -529,7 +662,8 @@ footer {
   }
 
   .main-nav {
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 12px;
   }
 

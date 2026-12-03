@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { createDespesa, fetchCategorias } from "../services/despesaApi.js";
+import {
+  createCategoria,
+  createDespesa,
+  fetchCategorias,
+} from "../services/despesaApi.js";
+import { fetchTipos } from "../services/tipoApi.js";
 import { getToday } from "../utils/formatters.js";
 
 const initialForm = (categorias = []) => ({
@@ -12,11 +17,23 @@ const initialForm = (categorias = []) => ({
   Valor: "",
 });
 
+const initialCategoriaForm = (tipos = []) => ({
+  Nome: "",
+  TipoID: tipos[0]?.ID ? String(tipos[0].ID) : "",
+  Importancia: "3",
+  Previsto: false,
+});
+
 export function useDespesaForm() {
   const [form, setForm] = useState(initialForm);
   const [categorias, setCategorias] = useState([]);
+  const [tipos, setTipos] = useState([]);
+  const [categoriaForm, setCategoriaForm] = useState(initialCategoriaForm);
   const [loadingCategorias, setLoadingCategorias] = useState(true);
+  const [loadingTipos, setLoadingTipos] = useState(true);
+  const [showCategoriaDialog, setShowCategoriaDialog] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingCategoria, setSavingCategoria] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -39,6 +56,25 @@ export function useDespesaForm() {
     loadCategorias();
   }, []);
 
+  useEffect(() => {
+    async function loadTipos() {
+      try {
+        const loaded = await fetchTipos();
+        setTipos(loaded);
+        setCategoriaForm((current) => ({
+          ...current,
+          TipoID: String(loaded[0]?.ID ?? ""),
+        }));
+      } catch (loadError) {
+        setError(loadError.message);
+      } finally {
+        setLoadingTipos(false);
+      }
+    }
+
+    loadTipos();
+  }, []);
+
   function updateForm(event) {
     const { name, value, type, checked } = event.target;
     setForm((current) => ({
@@ -53,6 +89,51 @@ export function useDespesaForm() {
       Previsto: false,
       FormaDePagamento: "Dinheiro",
     }));
+  }
+
+  function updateCategoriaForm(event) {
+    const { name, value, type, checked } = event.target;
+    setCategoriaForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  }
+
+  function openCategoriaDialog() {
+    setError("");
+    setSuccess("");
+    setShowCategoriaDialog(true);
+  }
+
+  function closeCategoriaDialog() {
+    setShowCategoriaDialog(false);
+    setCategoriaForm(initialCategoriaForm(tipos));
+  }
+
+  async function submitCategoria(event) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+    setSavingCategoria(true);
+
+    try {
+      const created = await createCategoria(categoriaForm);
+      setCategorias((current) =>
+        [...current, created].sort((first, second) =>
+          first.Nome.localeCompare(second.Nome, "pt-BR"),
+        ),
+      );
+      setForm((current) => ({
+        ...current,
+        CategoriaID: String(created.ID),
+      }));
+      setSuccess("Categoria cadastrada com sucesso.");
+      closeCategoriaDialog();
+    } catch (createError) {
+      setError(createError.message);
+    } finally {
+      setSavingCategoria(false);
+    }
   }
 
   async function submitDespesa(event) {
@@ -83,11 +164,20 @@ export function useDespesaForm() {
   return {
     form,
     categorias,
+    tipos,
+    categoriaForm,
     loadingCategorias,
+    loadingTipos,
+    showCategoriaDialog,
     saving,
+    savingCategoria,
     error,
     success,
     updateForm,
+    updateCategoriaForm,
+    openCategoriaDialog,
+    closeCategoriaDialog,
+    submitCategoria,
     submitDespesa,
   };
 }

@@ -1,6 +1,6 @@
 # FinancYou
 
-Aplicação simples para consultar e cadastrar rendas e despesas, com API em Node.js/Express, interface em React e banco PostgreSQL no Supabase.
+Aplicação simples para consultar e cadastrar rendas, despesas e gastos previstos, com API em Node.js/Express, interface em React e banco PostgreSQL no Supabase.
 
 ## Requisitos
 
@@ -9,7 +9,7 @@ Aplicação simples para consultar e cadastrar rendas e despesas, com API em Nod
 
 ## Configuração
 
-1. No SQL Editor do Supabase, execute o conteúdo de [`supabase/schema.sql`](./supabase/schema.sql) para criar a tabela `public.renda`.
+1. No SQL Editor do Supabase, execute o conteúdo de [`supabase/schema.sql`](./supabase/schema.sql) para criar as tabelas da aplicação, incluindo `public.gastos_previstos`. Se o banco já estiver configurado, execute o script novamente para aplicar alterações idempotentes ao schema.
 2. Na raiz do projeto, crie seu arquivo de ambiente a partir do exemplo:
 
    ```bash
@@ -31,6 +31,9 @@ Aplicação simples para consultar e cadastrar rendas e despesas, com API em Nod
 
 - `GET /api/rendas` lista as rendas, ordenadas da mais recente para a mais antiga.
 - `POST /api/rendas` cadastra uma renda. Envie JSON com `TipoDeRenda`, `Nome`, `Data` (formato `AAAA-MM-DD`) e `Valor` (maior que zero). O `ID` é gerado pelo banco.
+- `GET /api/tipos` lista os tipos gerais de categoria disponíveis.
+- `GET /api/gastos-previstos` lista os gastos previstos.
+- `POST /api/gastos-previstos` cadastra um gasto previsto. Envie `Nome`, `Motivo`, `ValorTotal` (maior que zero), `TipoID`, `TodoMes`, `Parcelas` (inteiro maior que zero), `ValorFixo`, `DiaCobrancaMensal` (de 1 a 31, obrigatório se `TodoMes` for `true`) e `FormaDePagamento` (`Credito`, `Debito`, `Dinheiro`, `Pix`, `Boleto` ou `Outros`).
 
 ## Segurança
 

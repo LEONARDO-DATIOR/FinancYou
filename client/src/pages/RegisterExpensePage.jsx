@@ -3,9 +3,18 @@ import ExpenseForm from "../components/ExpenseForm.jsx";
 export default function RegisterExpensePage({
   form,
   categorias,
+  tipos,
+  categoriaForm,
   loadingCategorias,
+  loadingTipos,
   saving,
+  savingCategoria,
+  showCategoriaDialog,
   updateForm,
+  updateCategoriaForm,
+  openCategoriaDialog,
+  closeCategoriaDialog,
+  submitCategoria,
   onSubmit,
 }) {
   return (
@@ -18,9 +27,18 @@ export default function RegisterExpensePage({
       <ExpenseForm
         form={form}
         categorias={categorias}
+        tipos={tipos}
+        categoriaForm={categoriaForm}
         loadingCategorias={loadingCategorias}
+        loadingTipos={loadingTipos}
         saving={saving}
+        savingCategoria={savingCategoria}
+        showCategoriaDialog={showCategoriaDialog}
         updateForm={updateForm}
+        updateCategoriaForm={updateCategoriaForm}
+        openCategoriaDialog={openCategoriaDialog}
+        closeCategoriaDialog={closeCategoriaDialog}
+        submitCategoria={submitCategoria}
         onSubmit={onSubmit}
       />
     </>

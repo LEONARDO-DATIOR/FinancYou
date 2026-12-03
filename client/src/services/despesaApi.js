@@ -13,6 +13,18 @@ export function fetchCategorias() {
   return request("/api/categorias");
 }
 
+export function createCategoria(categoria) {
+  return request("/api/categorias", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...categoria,
+      TipoID: Number(categoria.TipoID),
+      Importancia: Number(categoria.Importancia),
+    }),
+  });
+}
+
 export function fetchDespesas() {
   return request("/api/despesas");
 }

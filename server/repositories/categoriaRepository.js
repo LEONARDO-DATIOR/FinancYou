@@ -1,6 +1,6 @@
 const supabase = require("../config/supabase");
 
-const categoriaFields = "ID,Nome,Tipo,Importancia,Previsto";
+const categoriaFields = "ID,Nome,TipoID,Importancia,Previsto";
 
 async function findAll() {
   const { data, error } = await supabase

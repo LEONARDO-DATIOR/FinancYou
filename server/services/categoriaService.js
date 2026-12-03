@@ -1,16 +1,6 @@
 const categoriaRepository = require("../repositories/categoriaRepository");
+const tipoRepository = require("../repositories/tipoRepository");
 const AppError = require("../utils/AppError");
-
-const tiposValidos = [
-  "comida",
-  "saude",
-  "educacao",
-  "familia",
-  "casa",
-  "transporte",
-  "lazer",
-  "outros",
-];
 
 async function list() {
   try {
@@ -22,14 +12,15 @@ async function list() {
 }
 
 async function create(input) {
-  const { Nome, Tipo, Importancia, Previsto } = input ?? {};
+  const { Nome, TipoID, Importancia, Previsto } = input ?? {};
+  const parsedTypeId = Number(TipoID);
   const parsedImportance = Number(Importancia);
 
   if (
     typeof Nome !== "string" ||
     !Nome.trim() ||
-    typeof Tipo !== "string" ||
-    !tiposValidos.includes(Tipo) ||
+    !Number.isInteger(parsedTypeId) ||
+    parsedTypeId <= 0 ||
     !Number.isInteger(parsedImportance) ||
     parsedImportance < 1 ||
     parsedImportance > 5 ||
@@ -41,10 +32,21 @@ async function create(input) {
     );
   }
 
+  let tipoExiste;
+  try {
+    tipoExiste = await tipoRepository.existsById(parsedTypeId);
+  } catch (error) {
+    throw new AppError(500, "Não foi possível validar o tipo da categoria.", error);
+  }
+
+  if (!tipoExiste) {
+    throw new AppError(400, "Selecione um tipo de categoria válido.");
+  }
+
   try {
     return await categoriaRepository.create({
       Nome: Nome.trim(),
-      Tipo,
+      TipoID: parsedTypeId,
       Importancia: parsedImportance,
       Previsto,
     });

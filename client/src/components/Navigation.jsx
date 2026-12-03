@@ -6,6 +6,11 @@ const links = [
     page: "cadastro-despesa",
     label: "Cadastrar despesa",
   },
+  {
+    path: "/cadastro-gasto-previsto",
+    page: "cadastro-gasto-previsto",
+    label: "Gasto previsto",
+  },
   { path: "/listagem", page: "listagem", label: "Listagem" },
 ];
 

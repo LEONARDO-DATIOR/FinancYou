@@ -3,8 +3,10 @@ import HomePage from "./pages/HomePage.jsx";
 import IncomeListPage from "./pages/IncomeListPage.jsx";
 import RegisterIncomePage from "./pages/RegisterIncomePage.jsx";
 import RegisterExpensePage from "./pages/RegisterExpensePage.jsx";
+import RegisterGastoPrevistoPage from "./pages/RegisterGastoPrevistoPage.jsx";
 import { useIncomeForm } from "./hooks/useIncomeForm.js";
 import { useDespesaForm } from "./hooks/useDespesaForm.js";
+import { useGastoPrevistoForm } from "./hooks/useGastoPrevistoForm.js";
 import { useNavigation } from "./hooks/useNavigation.js";
 import { useRendas } from "./hooks/useRendas.js";
 import { useDespesas } from "./hooks/useDespesas.js";
@@ -22,13 +24,32 @@ export default function AppRoot() {
   const {
     form: despesaForm,
     categorias,
+    tipos,
+    categoriaForm,
     loadingCategorias,
+    loadingTipos,
     saving: savingDespesa,
+    savingCategoria,
+    showCategoriaDialog,
     error: despesaError,
     success: despesaSuccess,
     updateForm: updateDespesaForm,
+    updateCategoriaForm,
+    openCategoriaDialog,
+    closeCategoriaDialog,
+    submitCategoria,
     submitDespesa,
   } = useDespesaForm();
+  const {
+    form: gastoPrevistoForm,
+    tipos: tiposGastoPrevisto,
+    loadingTipos: loadingTiposGastoPrevisto,
+    saving: savingGastoPrevisto,
+    error: gastoPrevistoError,
+    success: gastoPrevistoSuccess,
+    updateForm: updateGastoPrevistoForm,
+    submitGastoPrevisto,
+  } = useGastoPrevistoForm();
 
   async function submitForm(event) {
     event.preventDefault();
@@ -59,8 +80,8 @@ export default function AppRoot() {
     <AppShell
       page={page}
       navigate={navigate}
-      error={error || despesaError || despesasError}
-      success={success || despesaSuccess}
+      error={error || despesaError || gastoPrevistoError || despesasError}
+      success={success || despesaSuccess || gastoPrevistoSuccess}
     >
       {page === "inicio" && (
         <HomePage
@@ -91,10 +112,29 @@ export default function AppRoot() {
         <RegisterExpensePage
           form={despesaForm}
           categorias={categorias}
+          tipos={tipos}
+          categoriaForm={categoriaForm}
           loadingCategorias={loadingCategorias}
+          loadingTipos={loadingTipos}
           saving={savingDespesa}
+          savingCategoria={savingCategoria}
+          showCategoriaDialog={showCategoriaDialog}
           updateForm={updateDespesaForm}
+          updateCategoriaForm={updateCategoriaForm}
+          openCategoriaDialog={openCategoriaDialog}
+          closeCategoriaDialog={closeCategoriaDialog}
+          submitCategoria={submitCategoria}
           onSubmit={submitExpense}
+        />
+      )}
+      {page === "cadastro-gasto-previsto" && (
+        <RegisterGastoPrevistoPage
+          form={gastoPrevistoForm}
+          tipos={tiposGastoPrevisto}
+          loadingTipos={loadingTiposGastoPrevisto}
+          saving={savingGastoPrevisto}
+          updateForm={updateGastoPrevistoForm}
+          onSubmit={submitGastoPrevisto}
         />
       )}
     </AppShell>
