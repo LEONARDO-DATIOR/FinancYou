@@ -98,7 +98,8 @@ CREATE TABLE IF NOT EXISTS public.despesa (
     "FormaDePagamento" IN ('Credito', 'Debito', 'Dinheiro', 'Pix', 'Boleto', 'Outros')
   ),
   "CategoriaID" BIGINT NOT NULL REFERENCES public.categoria("ID") ON DELETE RESTRICT,
-  "Valor" NUMERIC(12, 2) NOT NULL CHECK ("Valor" > 0)
+  "Valor" NUMERIC(12, 2) NOT NULL CHECK ("Valor" > 0),
+  "GastoPrevistoID" BIGINT
 );
 
 ALTER TABLE public.despesa ENABLE ROW LEVEL SECURITY;
@@ -108,6 +109,9 @@ ALTER TABLE public.despesa
 
 ALTER TABLE public.despesa
   ADD COLUMN IF NOT EXISTS "CategoriaID" BIGINT;
+
+ALTER TABLE public.despesa
+  ADD COLUMN IF NOT EXISTS "GastoPrevistoID" BIGINT;
 
 ALTER TABLE public.despesa
   DROP CONSTRAINT IF EXISTS despesa_forma_de_pagamento_check;
@@ -132,10 +136,14 @@ CREATE TABLE IF NOT EXISTS public.gastos_previstos (
   "Nome" TEXT NOT NULL,
   "Motivo" TEXT NOT NULL,
   "ValorTotal" NUMERIC(12, 2) NOT NULL CHECK ("ValorTotal" > 0),
+  "ValorParcela" NUMERIC(12, 2) NOT NULL,
+  "ValorPendente" NUMERIC(12, 2) NOT NULL,
   "TipoID" BIGINT,
   "TodoMes" BOOLEAN NOT NULL,
   "Parcelas" INTEGER NOT NULL CHECK ("Parcelas" > 0),
+  "ParcelasPendentes" INTEGER NOT NULL,
   "ValorFixo" BOOLEAN NOT NULL,
+  "Finalizado" BOOLEAN NOT NULL DEFAULT FALSE,
   "DiaCobrancaMensal" SMALLINT CHECK (
     "DiaCobrancaMensal" IS NULL OR "DiaCobrancaMensal" BETWEEN 1 AND 31
   ),
@@ -151,6 +159,61 @@ CREATE TABLE IF NOT EXISTS public.gastos_previstos (
 
 ALTER TABLE public.gastos_previstos
   ADD COLUMN IF NOT EXISTS "TipoID" BIGINT;
+
+ALTER TABLE public.gastos_previstos
+  ADD COLUMN IF NOT EXISTS "Finalizado" BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE public.gastos_previstos
+  ADD COLUMN IF NOT EXISTS "ValorPendente" NUMERIC(12, 2);
+
+ALTER TABLE public.gastos_previstos
+  ADD COLUMN IF NOT EXISTS "ValorParcela" NUMERIC(12, 2);
+
+ALTER TABLE public.gastos_previstos
+  ADD COLUMN IF NOT EXISTS "ParcelasPendentes" INTEGER;
+
+UPDATE public.gastos_previstos
+SET
+  "ValorParcela" = COALESCE("ValorParcela", CASE
+    WHEN "TodoMes" THEN GREATEST(0.01, ROUND("ValorTotal" / "Parcelas", 2))
+    ELSE "ValorTotal"
+  END),
+  "ValorPendente" = COALESCE(
+    "ValorPendente",
+    CASE WHEN "Finalizado" THEN 0 ELSE "ValorTotal" END
+  ),
+  "ParcelasPendentes" = COALESCE(
+    "ParcelasPendentes",
+    CASE WHEN "Finalizado" THEN 0 ELSE "Parcelas" END
+  )
+WHERE "ValorParcela" IS NULL
+   OR "ValorPendente" IS NULL
+   OR "ParcelasPendentes" IS NULL;
+
+ALTER TABLE public.gastos_previstos
+  ALTER COLUMN "ValorParcela" SET NOT NULL,
+  ALTER COLUMN "ValorPendente" SET NOT NULL,
+  ALTER COLUMN "ParcelasPendentes" SET NOT NULL;
+
+ALTER TABLE public.gastos_previstos
+  DROP CONSTRAINT IF EXISTS gastos_previstos_valor_parcela_check,
+  DROP CONSTRAINT IF EXISTS gastos_previstos_valor_pendente_check,
+  DROP CONSTRAINT IF EXISTS gastos_previstos_parcelas_pendentes_check,
+  DROP CONSTRAINT IF EXISTS gastos_previstos_finalizado_check;
+
+ALTER TABLE public.gastos_previstos
+  ADD CONSTRAINT gastos_previstos_valor_parcela_check
+    CHECK ("ValorParcela" > 0),
+  ADD CONSTRAINT gastos_previstos_valor_pendente_check
+    CHECK ("ValorPendente" BETWEEN 0 AND "ValorTotal"),
+  ADD CONSTRAINT gastos_previstos_parcelas_pendentes_check
+    CHECK ("ParcelasPendentes" BETWEEN 0 AND "Parcelas"),
+  ADD CONSTRAINT gastos_previstos_finalizado_check
+    CHECK (
+      NOT "Finalizado" OR (
+        "ValorPendente" = 0 AND "ParcelasPendentes" = 0
+      )
+    );
 
 DO $$
 BEGIN
@@ -185,3 +248,111 @@ ALTER TABLE public.gastos_previstos
   DROP COLUMN IF EXISTS "CategoriaID";
 
 ALTER TABLE public.gastos_previstos ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.despesa
+  DROP CONSTRAINT IF EXISTS despesa_gasto_previsto_fk;
+
+ALTER TABLE public.despesa
+  ADD CONSTRAINT despesa_gasto_previsto_fk
+  FOREIGN KEY ("GastoPrevistoID")
+  REFERENCES public.gastos_previstos("ID")
+  ON DELETE RESTRICT;
+
+CREATE OR REPLACE FUNCTION public.finalizar_gasto_previsto(
+  p_gasto_previsto_id BIGINT,
+  p_finalizado BOOLEAN
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  gasto_atualizado public.gastos_previstos%ROWTYPE;
+BEGIN
+  UPDATE public.gastos_previstos
+  SET
+    "Finalizado" = p_finalizado,
+    "ValorPendente" = CASE WHEN p_finalizado THEN 0 ELSE "ValorTotal" END,
+    "ParcelasPendentes" = CASE WHEN p_finalizado THEN 0 ELSE "Parcelas" END
+  WHERE "ID" = p_gasto_previsto_id
+  RETURNING * INTO gasto_atualizado;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Gasto previsto não encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN to_jsonb(gasto_atualizado);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.registrar_despesa_prevista(
+  p_gasto_previsto_id BIGINT,
+  p_nome TEXT,
+  p_motivo TEXT,
+  p_data DATE,
+  p_forma_de_pagamento TEXT,
+  p_categoria_id BIGINT,
+  p_valor NUMERIC(12, 2)
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  gasto_atualizado public.gastos_previstos%ROWTYPE;
+  despesa_criada public.despesa%ROWTYPE;
+BEGIN
+  UPDATE public.gastos_previstos
+  SET
+    "ValorPendente" = ROUND("ValorPendente" - p_valor, 2),
+    "ParcelasPendentes" = CASE
+      WHEN ROUND("ValorPendente" - p_valor, 2) = 0 THEN 0
+      ELSE "ParcelasPendentes" - 1
+    END,
+    "Finalizado" = ROUND("ValorPendente" - p_valor, 2) = 0
+  WHERE "ID" = p_gasto_previsto_id
+    AND NOT "Finalizado"
+    AND "ParcelasPendentes" > 0
+    AND "ValorPendente" >= p_valor
+    AND (
+      "ParcelasPendentes" > 1 OR "ValorPendente" = p_valor
+    )
+  RETURNING * INTO gasto_atualizado;
+
+  IF NOT FOUND THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.gastos_previstos
+      WHERE "ID" = p_gasto_previsto_id
+    ) THEN
+      RAISE EXCEPTION 'Gasto previsto não encontrado.' USING ERRCODE = 'P0002';
+    END IF;
+
+    RAISE EXCEPTION
+      'O gasto previsto não possui saldo ou parcelas suficientes para esse valor.'
+      USING ERRCODE = '23514';
+  END IF;
+
+  INSERT INTO public.despesa (
+    "Nome",
+    "Motivo",
+    "Data",
+    "Previsto",
+    "FormaDePagamento",
+    "CategoriaID",
+    "Valor",
+    "GastoPrevistoID"
+  )
+  VALUES (
+    p_nome,
+    p_motivo,
+    p_data,
+    TRUE,
+    p_forma_de_pagamento,
+    p_categoria_id,
+    p_valor,
+    p_gasto_previsto_id
+  )
+  RETURNING * INTO despesa_criada;
+
+  RETURN to_jsonb(despesa_criada);
+END;
+$$;

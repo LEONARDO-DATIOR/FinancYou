@@ -3,9 +3,11 @@ import CategoriaDialog from "./CategoriaDialog.jsx";
 export default function ExpenseForm({
   form,
   categorias,
+  gastosPrevistos,
   tipos,
   categoriaForm,
   loadingCategorias,
+  loadingGastosPrevistos,
   loadingTipos,
   saving,
   savingCategoria,
@@ -17,6 +19,13 @@ export default function ExpenseForm({
   submitCategoria,
   onSubmit,
 }) {
+  const gastosDisponiveis = gastosPrevistos.filter(
+    (gasto) =>
+      !gasto.Finalizado &&
+      Number(gasto.ParcelasPendentes) > 0 &&
+      Number(gasto.ValorPendente) > 0,
+  );
+
   return (
     <>
       <section
@@ -25,6 +34,40 @@ export default function ExpenseForm({
       >
         <h2 id="expense-form-title">Dados da despesa</h2>
         <form onSubmit={onSubmit}>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              name="Previsto"
+              checked={form.Previsto}
+              onChange={updateForm}
+            />
+            Despesa prevista
+          </label>
+          {form.Previsto && (
+            <label>
+              Gasto previsto
+              <select
+                name="GastoPrevistoID"
+                value={form.GastoPrevistoID}
+                onChange={updateForm}
+                disabled={loadingGastosPrevistos || loadingCategorias}
+                required
+              >
+                <option value="">
+                  {loadingGastosPrevistos
+                    ? "Carregando gastos previstos..."
+                    : gastosDisponiveis.length > 0
+                      ? "Selecione um gasto previsto"
+                      : "Nenhum gasto previsto pendente disponível"}
+                </option>
+                {gastosDisponiveis.map((gasto) => (
+                  <option key={gasto.ID} value={String(gasto.ID)}>
+                    {gasto.Nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Nome
             <input
@@ -124,16 +167,14 @@ export default function ExpenseForm({
               </div>
             </div>
           </div>
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              name="Previsto"
-              checked={form.Previsto}
-              onChange={updateForm}
-            />
-            Despesa prevista
-          </label>
-          <button type="submit" disabled={saving || loadingCategorias}>
+          <button
+            type="submit"
+            disabled={
+              saving ||
+              loadingCategorias ||
+              (form.Previsto && !form.GastoPrevistoID)
+            }
+          >
             {saving ? "Salvando..." : "Cadastrar despesa"}
           </button>
         </form>

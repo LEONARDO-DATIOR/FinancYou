@@ -1,7 +1,7 @@
 const supabase = require("../config/supabase");
 
 const gastoPrevistoFields =
-  "ID,Nome,Motivo,ValorTotal,TipoID,TodoMes,Parcelas,ValorFixo,DiaCobrancaMensal,FormaDePagamento";
+  "ID,Nome,Motivo,ValorTotal,ValorParcela,ValorPendente,TipoID,TodoMes,Parcelas,ParcelasPendentes,ValorFixo,Finalizado,DiaCobrancaMensal,FormaDePagamento";
 
 async function findAll() {
   const { data, error } = await supabase
@@ -24,4 +24,14 @@ async function create(gastoPrevisto) {
   return data;
 }
 
-module.exports = { findAll, create };
+async function updateFinalizado(id, Finalizado) {
+  const { data, error } = await supabase.rpc("finalizar_gasto_previsto", {
+    p_gasto_previsto_id: id,
+    p_finalizado: Finalizado,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+module.exports = { findAll, create, updateFinalizado };

@@ -1,9 +1,15 @@
+import GastoPrevistoList from "../components/GastoPrevistoList.jsx";
+
 export default function RegisterGastoPrevistoPage({
   form,
   tipos,
   loadingTipos,
+  gastosPrevistos,
+  loadingGastosPrevistos,
+  updatingGastoID,
   saving,
   updateForm,
+  onToggleFinalizado,
   onSubmit,
 }) {
   return (
@@ -13,6 +19,12 @@ export default function RegisterGastoPrevistoPage({
         <h1>Cadastrar gasto previsto</h1>
         <p>Planeje uma despesa futura e acompanhe seus pagamentos.</p>
       </section>
+      <GastoPrevistoList
+        gastosPrevistos={gastosPrevistos}
+        loading={loadingGastosPrevistos}
+        updatingID={updatingGastoID}
+        onToggleFinalizado={onToggleFinalizado}
+      />
       <section
         className="panel form-panel form-page"
         aria-labelledby="planned-expense-title"
@@ -52,6 +64,21 @@ export default function RegisterGastoPrevistoPage({
               placeholder="0,00"
               min="0.01"
               step="0.01"
+              disabled={form.TodoMes}
+              required
+            />
+          </label>
+          <label>
+            Valor da parcela (R$)
+            <input
+              type="number"
+              name="ValorParcela"
+              value={form.ValorParcela}
+              onChange={updateForm}
+              placeholder="0,00"
+              min="0.01"
+              step="0.01"
+              disabled={!form.TodoMes}
               required
             />
           </label>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import AppShell from "./components/AppShell.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import IncomeListPage from "./pages/IncomeListPage.jsx";
@@ -24,9 +25,12 @@ export default function AppRoot() {
   const {
     form: despesaForm,
     categorias,
+    gastosPrevistos: gastosPrevistosParaDespesa,
     tipos,
     categoriaForm,
     loadingCategorias,
+    loadingGastosPrevistos: loadingGastosPrevistosParaDespesa,
+    refreshGastosPrevistos: refreshGastosPrevistosParaDespesa,
     loadingTipos,
     saving: savingDespesa,
     savingCategoria,
@@ -44,12 +48,23 @@ export default function AppRoot() {
     form: gastoPrevistoForm,
     tipos: tiposGastoPrevisto,
     loadingTipos: loadingTiposGastoPrevisto,
+    gastosPrevistos,
+    loadingGastosPrevistos,
+    updatingGastoID,
+    refreshGastosPrevistos,
     saving: savingGastoPrevisto,
     error: gastoPrevistoError,
     success: gastoPrevistoSuccess,
     updateForm: updateGastoPrevistoForm,
+    setGastoPrevistoFinalizado,
     submitGastoPrevisto,
   } = useGastoPrevistoForm();
+
+  useEffect(() => {
+    if (page === "cadastro-despesa") {
+      refreshGastosPrevistosParaDespesa();
+    }
+  }, [page, refreshGastosPrevistosParaDespesa]);
 
   async function submitForm(event) {
     event.preventDefault();
@@ -63,7 +78,10 @@ export default function AppRoot() {
 
   async function submitExpense(event) {
     const created = await submitDespesa(event);
-    if (created) addDespesa(created);
+    if (created) {
+      addDespesa(created);
+      if (created.GastoPrevistoID) await refreshGastosPrevistos();
+    }
   }
 
   const totalRendas = rendas.reduce(
@@ -112,9 +130,11 @@ export default function AppRoot() {
         <RegisterExpensePage
           form={despesaForm}
           categorias={categorias}
+          gastosPrevistos={gastosPrevistosParaDespesa}
           tipos={tipos}
           categoriaForm={categoriaForm}
           loadingCategorias={loadingCategorias}
+          loadingGastosPrevistos={loadingGastosPrevistosParaDespesa}
           loadingTipos={loadingTipos}
           saving={savingDespesa}
           savingCategoria={savingCategoria}
@@ -132,8 +152,12 @@ export default function AppRoot() {
           form={gastoPrevistoForm}
           tipos={tiposGastoPrevisto}
           loadingTipos={loadingTiposGastoPrevisto}
+          gastosPrevistos={gastosPrevistos}
+          loadingGastosPrevistos={loadingGastosPrevistos}
+          updatingGastoID={updatingGastoID}
           saving={savingGastoPrevisto}
           updateForm={updateGastoPrevistoForm}
+          onToggleFinalizado={setGastoPrevistoFinalizado}
           onSubmit={submitGastoPrevisto}
         />
       )}

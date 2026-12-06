@@ -10,4 +10,12 @@ async function create(request, response) {
   return response.status(201).json(gastoPrevisto);
 }
 
-module.exports = { list, create };
+async function updateFinalizado(request, response) {
+  const gastoPrevisto = await gastoPrevistoService.updateFinalizado(
+    request.params.id,
+    request.body,
+  );
+  return response.json(gastoPrevisto);
+}
+
+module.exports = { list, create, updateFinalizado };

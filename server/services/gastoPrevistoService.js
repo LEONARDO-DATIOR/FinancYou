@@ -24,6 +24,7 @@ async function create(input) {
     Nome,
     Motivo,
     ValorTotal,
+    ValorParcela,
     TipoID,
     TodoMes,
     Parcelas,
@@ -31,9 +32,15 @@ async function create(input) {
     DiaCobrancaMensal,
     FormaDePagamento,
   } = input ?? {};
-  const parsedValue = Number(ValorTotal);
   const parsedTypeId = Number(TipoID);
   const parsedInstallments = Number(Parcelas);
+  const parsedInstallmentValue =
+    TodoMes === true ? Number(ValorParcela) : Number(ValorTotal);
+  const parsedValue =
+    TodoMes === true
+      ? (Math.round(parsedInstallmentValue * 100) * parsedInstallments) / 100
+      : Number(ValorTotal);
+  const maxAmount = 9999999999.99;
   const parsedBillingDay =
     DiaCobrancaMensal == null ? null : Number(DiaCobrancaMensal);
 
@@ -44,6 +51,10 @@ async function create(input) {
     !Motivo.trim() ||
     !Number.isFinite(parsedValue) ||
     parsedValue <= 0 ||
+    parsedValue > maxAmount ||
+    !Number.isFinite(parsedInstallmentValue) ||
+    parsedInstallmentValue <= 0 ||
+    parsedInstallmentValue > maxAmount ||
     !Number.isInteger(parsedTypeId) ||
     parsedTypeId <= 0 ||
     typeof TodoMes !== "boolean" ||
@@ -59,7 +70,7 @@ async function create(input) {
   ) {
     throw new AppError(
       400,
-      "Informe nome, motivo, valor total maior que zero, tipo, recorrência, número de parcelas, valor fixo, dia de cobrança válido (obrigatório se recorrente) e forma de pagamento válida.",
+      "Informe nome, motivo, valor total ou valor da parcela válido, tipo, recorrência, número de parcelas, valor fixo, dia de cobrança válido (obrigatório se recorrente) e forma de pagamento válida.",
     );
   }
 
@@ -79,10 +90,14 @@ async function create(input) {
       Nome: Nome.trim(),
       Motivo: Motivo.trim(),
       ValorTotal: parsedValue,
+      ValorParcela: parsedInstallmentValue,
+      ValorPendente: parsedValue,
       TipoID: parsedTypeId,
       TodoMes,
-      Parcelas: parsedInstallments,
+      Parcelas: TodoMes ? parsedInstallments : 1,
+      ParcelasPendentes: TodoMes ? parsedInstallments : 1,
       ValorFixo,
+      Finalizado: false,
       DiaCobrancaMensal: parsedBillingDay,
       FormaDePagamento,
     });
@@ -91,4 +106,29 @@ async function create(input) {
   }
 }
 
-module.exports = { list, create };
+async function updateFinalizado(id, input) {
+  const parsedId = Number(id);
+  const { Finalizado } = input ?? {};
+
+  if (!Number.isInteger(parsedId) || parsedId <= 0 || typeof Finalizado !== "boolean") {
+    throw new AppError(400, "Informe um gasto previsto e um status de finalização válido.");
+  }
+
+  try {
+    const gastoPrevisto = await gastoPrevistoRepository.updateFinalizado(
+      parsedId,
+      Finalizado,
+    );
+
+    if (!gastoPrevisto) {
+      throw new AppError(404, "Gasto previsto não encontrado.");
+    }
+
+    return gastoPrevisto;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(500, "Não foi possível atualizar o gasto previsto.", error);
+  }
+}
+
+module.exports = { list, create, updateFinalizado };

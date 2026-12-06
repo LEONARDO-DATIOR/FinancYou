@@ -10,10 +10,22 @@ async function list() {
 }
 
 async function create(input) {
-  const { Nome, Motivo, Data, Previsto, Valor, FormaDePagamento, CategoriaID } =
-    input ?? {};
+  const {
+    Nome,
+    Motivo,
+    Data,
+    Previsto,
+    Valor,
+    FormaDePagamento,
+    CategoriaID,
+    GastoPrevistoID,
+  } = input ?? {};
   const parsedValue = Number(Valor);
   const parsedCategoryId = Number(CategoriaID);
+  const parsedGastoPrevistoId =
+    GastoPrevistoID == null || GastoPrevistoID === ""
+      ? null
+      : Number(GastoPrevistoID);
   const formasValidas = [
     "Credito",
     "Debito",
@@ -34,12 +46,15 @@ async function create(input) {
     !formasValidas.includes(FormaDePagamento) ||
     !Number.isInteger(parsedCategoryId) ||
     parsedCategoryId <= 0 ||
+    (Previsto &&
+      (!Number.isInteger(parsedGastoPrevistoId) || parsedGastoPrevistoId <= 0)) ||
+    (!Previsto && parsedGastoPrevistoId !== null) ||
     !Number.isFinite(parsedValue) ||
     parsedValue <= 0
   ) {
     throw new AppError(
       400,
-      "Informe o nome, o motivo, uma data válida, se é prevista, uma forma de pagamento válida, uma categoria válida e um valor maior que zero.",
+      "Informe o nome, o motivo, uma data válida, uma forma de pagamento válida, uma categoria válida e um valor maior que zero; para despesa prevista, selecione um gasto previsto.",
     );
   }
 
@@ -52,8 +67,18 @@ async function create(input) {
       FormaDePagamento,
       CategoriaID: parsedCategoryId,
       Valor: parsedValue,
+      GastoPrevistoID: parsedGastoPrevistoId,
     });
   } catch (error) {
+    if (error.code === "P0002") {
+      throw new AppError(404, "Gasto previsto não encontrado.");
+    }
+    if (error.code === "23514") {
+      throw new AppError(
+        409,
+        "O gasto previsto não possui saldo ou parcelas suficientes para esse valor.",
+      );
+    }
     throw new AppError(500, "Não foi possível cadastrar a despesa.", error);
   }
 }

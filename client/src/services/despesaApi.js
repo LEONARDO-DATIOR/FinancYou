@@ -37,6 +37,9 @@ export function createDespesa(despesa) {
       ...despesa,
       CategoriaID: Number(despesa.CategoriaID),
       Valor: Number(despesa.Valor),
+      GastoPrevistoID: despesa.Previsto
+        ? Number(despesa.GastoPrevistoID)
+        : null,
     }),
   });
 }

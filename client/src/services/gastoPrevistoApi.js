@@ -20,11 +20,20 @@ export function createGastoPrevisto(gastoPrevisto) {
     body: JSON.stringify({
       ...gastoPrevisto,
       ValorTotal: Number(gastoPrevisto.ValorTotal),
+      ValorParcela: Number(gastoPrevisto.ValorParcela),
       TipoID: Number(gastoPrevisto.TipoID),
       Parcelas: gastoPrevisto.TodoMes ? Number(gastoPrevisto.Parcelas) : 1,
       DiaCobrancaMensal: gastoPrevisto.TodoMes
         ? Number(gastoPrevisto.DiaCobrancaMensal)
         : null,
     }),
+  });
+}
+
+export function updateGastoPrevistoFinalizado(id, Finalizado) {
+  return request(`/api/gastos-previstos/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ Finalizado }),
   });
 }
