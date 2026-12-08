@@ -83,6 +83,71 @@ async function create(input) {
   }
 }
 
+async function update(id, input) {
+  const parsedID = Number(id);
+  const {
+    Nome,
+    Motivo,
+    Data,
+    Valor,
+    FormaDePagamento,
+    CategoriaID,
+  } = input ?? {};
+  const parsedValue = Number(Valor);
+  const parsedCategoryId = Number(CategoriaID);
+  const formasValidas = [
+    "Credito",
+    "Debito",
+    "Dinheiro",
+    "Pix",
+    "Boleto",
+    "Outros",
+  ];
+
+  if (
+    !Number.isInteger(parsedID) ||
+    parsedID <= 0 ||
+    typeof Nome !== "string" ||
+    !Nome.trim() ||
+    typeof Motivo !== "string" ||
+    !Motivo.trim() ||
+    typeof Data !== "string" ||
+    !isValidDate(Data) ||
+    !formasValidas.includes(FormaDePagamento) ||
+    !Number.isInteger(parsedCategoryId) ||
+    parsedCategoryId <= 0 ||
+    !Number.isFinite(parsedValue) ||
+    parsedValue <= 0
+  ) {
+    throw new AppError(
+      400,
+      "Informe um ID válido, nome, motivo, data, forma de pagamento, categoria e valor maior que zero.",
+    );
+  }
+
+  try {
+    return await despesaRepository.update(parsedID, {
+      Nome: Nome.trim(),
+      Motivo: Motivo.trim(),
+      Data,
+      FormaDePagamento,
+      CategoriaID: parsedCategoryId,
+      Valor: parsedValue,
+    });
+  } catch (error) {
+    if (error.code === "P0002") {
+      throw new AppError(404, "Despesa ou gasto previsto não encontrado.");
+    }
+    if (error.code === "23514") {
+      throw new AppError(
+        409,
+        "O valor não pode ser aplicado ao saldo ou às parcelas pendentes do gasto previsto.",
+      );
+    }
+    throw new AppError(500, "Não foi possível atualizar a despesa.", error);
+  }
+}
+
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -94,4 +159,4 @@ function isValidDate(value) {
   );
 }
 
-module.exports = { list, create };
+module.exports = { list, create, update };

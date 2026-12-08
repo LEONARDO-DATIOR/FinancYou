@@ -14,12 +14,23 @@ import { useDespesas } from "./hooks/useDespesas.js";
 
 export default function AppRoot() {
   const { page, navigate, goTo } = useNavigation();
-  const { rendas, loading, error, success, saving, createRenda } = useRendas();
+  const {
+    rendas,
+    loading,
+    error,
+    success,
+    saving,
+    createRenda,
+    updateRenda,
+  } = useRendas();
   const {
     despesas,
     loading: loadingDespesas,
     error: despesasError,
+    success: despesasSuccess,
+    saving: savingUpdateDespesa,
     addDespesa,
+    updateDespesa,
   } = useDespesas();
   const { form, updateForm, resetForm } = useIncomeForm();
   const {
@@ -61,7 +72,7 @@ export default function AppRoot() {
   } = useGastoPrevistoForm();
 
   useEffect(() => {
-    if (page === "cadastro-despesa") {
+    if (page === "despesas") {
       refreshGastosPrevistosParaDespesa();
     }
   }, [page, refreshGastosPrevistosParaDespesa]);
@@ -72,7 +83,7 @@ export default function AppRoot() {
 
     if (created) {
       resetForm();
-      goTo("/listagem");
+      goTo("/rendas");
     }
   }
 
@@ -99,7 +110,9 @@ export default function AppRoot() {
       page={page}
       navigate={navigate}
       error={error || despesaError || gastoPrevistoError || despesasError}
-      success={success || despesaSuccess || gastoPrevistoSuccess}
+      success={
+        success || despesaSuccess || despesasSuccess || gastoPrevistoSuccess
+      }
     >
       {page === "inicio" && (
         <HomePage
@@ -118,18 +131,26 @@ export default function AppRoot() {
           loading={loadingFinanceiro}
         />
       )}
-      {page === "cadastro" && (
+      {page === "rendas" && (
         <RegisterIncomePage
           form={form}
+          rendas={rendas}
+          loading={loading}
           saving={saving}
+          savingUpdate={saving}
           updateForm={updateForm}
           onSubmit={submitForm}
+          onUpdate={updateRenda}
         />
       )}
-      {page === "cadastro-despesa" && (
+      {page === "despesas" && (
         <RegisterExpensePage
           form={despesaForm}
+          despesas={despesas}
           categorias={categorias}
+          loading={loadingDespesas}
+          savingUpdate={savingUpdateDespesa}
+          onUpdate={updateDespesa}
           gastosPrevistos={gastosPrevistosParaDespesa}
           tipos={tipos}
           categoriaForm={categoriaForm}

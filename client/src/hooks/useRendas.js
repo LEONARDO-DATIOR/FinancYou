@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { createRenda, fetchRendas } from "../services/rendaApi.js";
+import {
+  createRenda,
+  fetchRendas,
+  updateRenda,
+} from "../services/rendaApi.js";
 
 export function useRendas() {
   const [rendas, setRendas] = useState([]);
@@ -47,5 +51,38 @@ export function useRendas() {
     }
   }
 
-  return { rendas, loading, error, success, saving, createRenda: addRenda };
+  async function saveRenda(id, renda) {
+    setError("");
+    setSuccess("");
+    setSaving(true);
+
+    try {
+      const updated = await updateRenda(id, renda);
+      setRendas((current) =>
+        current
+          .map((item) => (item.ID === updated.ID ? updated : item))
+          .sort(
+            (first, second) =>
+              second.Data.localeCompare(first.Data) || second.ID - first.ID,
+          ),
+      );
+      setSuccess("Renda atualizada com sucesso.");
+      return true;
+    } catch (updateError) {
+      setError(updateError.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return {
+    rendas,
+    loading,
+    error,
+    success,
+    saving,
+    createRenda: addRenda,
+    updateRenda: saveRenda,
+  };
 }

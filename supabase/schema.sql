@@ -356,3 +356,96 @@ BEGIN
   RETURN to_jsonb(despesa_criada);
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION public.atualizar_despesa(
+  p_despesa_id BIGINT,
+  p_nome TEXT,
+  p_motivo TEXT,
+  p_data DATE,
+  p_forma_de_pagamento TEXT,
+  p_categoria_id BIGINT,
+  p_valor NUMERIC(12, 2)
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  despesa_atual public.despesa%ROWTYPE;
+  gasto_atual public.gastos_previstos%ROWTYPE;
+  saldo_base NUMERIC(12, 2);
+  parcelas_base INTEGER;
+  saldo_atualizado NUMERIC(12, 2);
+BEGIN
+  SELECT *
+  INTO despesa_atual
+  FROM public.despesa
+  WHERE "ID" = p_despesa_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Despesa não encontrada.' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF despesa_atual."GastoPrevistoID" IS NOT NULL
+     AND p_valor <> despesa_atual."Valor" THEN
+    SELECT *
+    INTO gasto_atual
+    FROM public.gastos_previstos
+    WHERE "ID" = despesa_atual."GastoPrevistoID"
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Gasto previsto não encontrado.' USING ERRCODE = 'P0002';
+    END IF;
+
+    IF gasto_atual."Finalizado" THEN
+      RAISE EXCEPTION
+        'Não é possível alterar o valor de uma despesa vinculada a um gasto previsto finalizado.'
+        USING ERRCODE = '23514';
+    ELSE
+      saldo_base := ROUND(
+        gasto_atual."ValorPendente" + despesa_atual."Valor",
+        2
+      );
+      parcelas_base := gasto_atual."ParcelasPendentes";
+    END IF;
+
+    IF saldo_base > gasto_atual."ValorTotal" THEN
+      RAISE EXCEPTION
+        'O saldo do gasto previsto foi alterado desde o registro da despesa.'
+        USING ERRCODE = '23514';
+    END IF;
+
+    saldo_atualizado := ROUND(saldo_base - p_valor, 2);
+
+    IF saldo_atualizado < 0 OR (saldo_atualizado > 0 AND parcelas_base < 1) THEN
+      RAISE EXCEPTION
+        'O valor não pode ser aplicado ao saldo ou às parcelas pendentes do gasto previsto.'
+        USING ERRCODE = '23514';
+    END IF;
+
+    UPDATE public.gastos_previstos
+    SET
+      "ValorPendente" = saldo_atualizado,
+      "ParcelasPendentes" = CASE
+        WHEN saldo_atualizado = 0 THEN 0
+        ELSE parcelas_base
+      END,
+      "Finalizado" = saldo_atualizado = 0
+    WHERE "ID" = gasto_atual."ID";
+  END IF;
+
+  UPDATE public.despesa
+  SET
+    "Nome" = p_nome,
+    "Motivo" = p_motivo,
+    "Data" = p_data,
+    "FormaDePagamento" = p_forma_de_pagamento,
+    "CategoriaID" = p_categoria_id,
+    "Valor" = p_valor
+  WHERE "ID" = despesa_atual."ID"
+  RETURNING * INTO despesa_atual;
+
+  RETURN to_jsonb(despesa_atual);
+END;
+$$;

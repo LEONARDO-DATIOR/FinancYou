@@ -20,3 +20,11 @@ export function createRenda(renda) {
     body: JSON.stringify({ ...renda, Valor: Number(renda.Valor) }),
   });
 }
+
+export function updateRenda(id, renda) {
+  return request(`/api/rendas/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...renda, Valor: Number(renda.Valor) }),
+  });
+}

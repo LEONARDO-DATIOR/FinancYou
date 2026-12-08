@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { currency, formatDate } from "../utils/formatters.js";
+import RendaEditDialog from "./RendaEditDialog.jsx";
+
+export default function RendaList({ rendas, loading, saving, onSave }) {
+  const [selectedRenda, setSelectedRenda] = useState(null);
+
+  return (
+    <>
+      <section
+        className="panel list-panel planned-expense-list"
+        aria-labelledby="income-records-title"
+      >
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">ACOMPANHAMENTO</p>
+            <h2 id="income-records-title">Rendas cadastradas</h2>
+          </div>
+          <span className="count">{rendas.length}</span>
+        </div>
+
+        {loading ? (
+          <p className="empty-state">Carregando rendas...</p>
+        ) : rendas.length === 0 ? (
+          <p className="empty-state">Nenhuma renda cadastrada.</p>
+        ) : (
+          <div className="planned-table-wrap">
+            <table className="planned-table">
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Valor</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rendas.map((renda) => (
+                  <tr key={renda.ID}>
+                    <td>{formatDate(renda.Data)}</td>
+                    <th scope="row">{renda.Nome}</th>
+                    <td>{renda.TipoDeRenda}</td>
+                    <td>{currency.format(Number(renda.Valor))}</td>
+                    <td className="edit-action-cell">
+                      <button
+                        type="button"
+                        className="edit-item-button"
+                        aria-label={`Editar renda ${renda.Nome}`}
+                        title="Editar renda"
+                        onClick={() => setSelectedRenda(renda)}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                        >
+                          <path
+                            d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="1.8"
+                          />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      {selectedRenda && (
+        <RendaEditDialog
+          key={selectedRenda.ID}
+          renda={selectedRenda}
+          saving={saving}
+          onClose={() => setSelectedRenda(null)}
+          onSave={onSave}
+        />
+      )}
+    </>
+  );
+}

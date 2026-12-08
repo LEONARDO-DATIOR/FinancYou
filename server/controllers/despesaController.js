@@ -10,4 +10,9 @@ async function create(request, response) {
   return response.status(201).json(despesa);
 }
 
-module.exports = { list, create };
+async function update(request, response) {
+  const despesa = await despesaService.update(request.params.id, request.body);
+  return response.json(despesa);
+}
+
+module.exports = { list, create, update };

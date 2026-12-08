@@ -43,3 +43,18 @@ export function createDespesa(despesa) {
     }),
   });
 }
+
+export function updateDespesa(id, despesa) {
+  return request(`/api/despesas/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      Nome: despesa.Nome,
+      Motivo: despesa.Motivo,
+      Data: despesa.Data,
+      FormaDePagamento: despesa.FormaDePagamento,
+      CategoriaID: Number(despesa.CategoriaID),
+      Valor: Number(despesa.Valor),
+    }),
+  });
+}

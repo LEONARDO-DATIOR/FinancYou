@@ -40,4 +40,19 @@ async function create(despesa) {
   return data;
 }
 
-module.exports = { findAll, create };
+async function update(id, despesa) {
+  const { data, error } = await supabase.rpc("atualizar_despesa", {
+    p_despesa_id: id,
+    p_nome: despesa.Nome,
+    p_motivo: despesa.Motivo,
+    p_data: despesa.Data,
+    p_forma_de_pagamento: despesa.FormaDePagamento,
+    p_categoria_id: despesa.CategoriaID,
+    p_valor: despesa.Valor,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+module.exports = { findAll, create, update };

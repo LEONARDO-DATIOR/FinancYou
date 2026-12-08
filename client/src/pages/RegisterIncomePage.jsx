@@ -1,18 +1,29 @@
 import IncomeForm from "../components/IncomeForm.jsx";
+import RendaList from "../components/RendaList.jsx";
 
 export default function RegisterIncomePage({
   form,
+  rendas,
+  loading,
   saving,
+  savingUpdate,
   updateForm,
   onSubmit,
+  onUpdate,
 }) {
   return (
     <>
       <section className="intro">
-        <p className="eyebrow">NOVA ENTRADA</p>
-        <h1>Cadastrar renda</h1>
-        <p>Registre uma entrada para acompanhar seu dinheiro.</p>
+        <p className="eyebrow">ACOMPANHAMENTO</p>
+        <h1>Rendas</h1>
+        <p>Cadastre e acompanhe suas entradas.</p>
       </section>
+      <RendaList
+        rendas={rendas}
+        loading={loading}
+        saving={savingUpdate}
+        onSave={onUpdate}
+      />
       <IncomeForm
         form={form}
         saving={saving}

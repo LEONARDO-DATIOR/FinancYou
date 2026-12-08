@@ -41,6 +41,46 @@ async function create(input) {
   }
 }
 
+async function update(id, input) {
+  const parsedID = Number(id);
+  const { TipoDeRenda, Nome, Data, Valor } = input ?? {};
+  const parsedValue = Number(Valor);
+
+  if (
+    !Number.isInteger(parsedID) ||
+    parsedID <= 0 ||
+    typeof TipoDeRenda !== "string" ||
+    !TipoDeRenda.trim() ||
+    typeof Nome !== "string" ||
+    !Nome.trim() ||
+    typeof Data !== "string" ||
+    !isValidDate(Data) ||
+    !Number.isFinite(parsedValue) ||
+    parsedValue <= 0
+  ) {
+    throw new AppError(
+      400,
+      "Informe um ID válido, o tipo, o nome, uma data válida e um valor maior que zero.",
+    );
+  }
+
+  try {
+    const updated = await rendaRepository.update(parsedID, {
+      TipoDeRenda: TipoDeRenda.trim(),
+      Nome: Nome.trim(),
+      Data,
+      Valor: parsedValue,
+    });
+    if (!updated) {
+      throw new AppError(404, "Renda não encontrada.");
+    }
+    return updated;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(500, "Não foi possível atualizar a renda.", error);
+  }
+}
+
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -52,4 +92,4 @@ function isValidDate(value) {
   );
 }
 
-module.exports = { list, create };
+module.exports = { list, create, update };

@@ -17,10 +17,10 @@ export default function HomePage({
         <div className="home-actions">
           <a
             className="primary-link"
-            href="/cadastro"
-            onClick={(event) => navigate(event, "/cadastro")}
+            href="/rendas"
+            onClick={(event) => navigate(event, "/rendas")}
           >
-            Cadastrar renda <span aria-hidden="true">↗</span>
+            Rendas <span aria-hidden="true">↗</span>
           </a>
           <a
             className="secondary-link"

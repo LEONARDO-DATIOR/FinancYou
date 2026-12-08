@@ -24,4 +24,16 @@ async function create(renda) {
   return data;
 }
 
-module.exports = { findAll, create };
+async function update(id, renda) {
+  const { data, error } = await supabase
+    .from("renda")
+    .update(renda)
+    .eq("ID", id)
+    .select(rendaFields)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+module.exports = { findAll, create, update };

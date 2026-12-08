@@ -1,7 +1,12 @@
 import ExpenseForm from "../components/ExpenseForm.jsx";
+import DespesaList from "../components/DespesaList.jsx";
 
 export default function RegisterExpensePage({
   form,
+  despesas,
+  loading,
+  savingUpdate,
+  onUpdate,
   categorias,
   gastosPrevistos,
   tipos,
@@ -22,10 +27,17 @@ export default function RegisterExpensePage({
   return (
     <>
       <section className="intro">
-        <p className="eyebrow">NOVA SAÍDA</p>
-        <h1>Cadastrar despesa</h1>
-        <p>Registre uma saída para acompanhar seus gastos.</p>
+        <p className="eyebrow">ACOMPANHAMENTO</p>
+        <h1>Despesas</h1>
+        <p>Cadastre e acompanhe suas saídas.</p>
       </section>
+      <DespesaList
+        despesas={despesas}
+        categorias={categorias}
+        loading={loading}
+        saving={savingUpdate}
+        onSave={onUpdate}
+      />
       <ExpenseForm
         form={form}
         categorias={categorias}

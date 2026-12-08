@@ -351,6 +351,32 @@ h2 {
   opacity: 0.7;
 }
 
+.edit-action-cell {
+  width: 1%;
+  text-align: right;
+}
+
+.edit-item-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #cfe0d3;
+  border-radius: 8px;
+  background: #eff6f0;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+
+.edit-item-button:hover {
+  background: #e2efe5;
+}
+
+.edit-item-button svg {
+  width: 17px;
+  height: 17px;
+}
+
 .income-list {
   margin: 0;
   padding: 0;
@@ -573,6 +599,113 @@ h2 {
 
 .category-dialog::backdrop {
   background: rgb(24 37 29 / 45%);
+}
+
+.edit-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(26 49 34 / 18%);
+}
+
+.edit-dialog::backdrop {
+  background: rgb(24 37 29 / 45%);
+}
+
+.edit-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.edit-dialog-heading h2 {
+  margin: 0;
+}
+
+.edit-dialog form,
+.edit-dialog label {
+  display: grid;
+  gap: 8px;
+}
+
+.edit-dialog form {
+  gap: 16px;
+}
+
+.edit-dialog label {
+  color: #414b44;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edit-dialog input,
+.edit-dialog select,
+.edit-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #e3e8e3;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #28332c;
+  font-size: 13px;
+}
+
+.edit-dialog textarea {
+  min-height: 84px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+.edit-dialog input:focus,
+.edit-dialog select:focus,
+.edit-dialog textarea:focus {
+  border-color: #69a282;
+  box-shadow: 0 0 0 3px rgb(39 116 81 / 10%);
+}
+
+.edit-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.edit-dialog .edit-dialog-actions button {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.edit-dialog .edit-dialog-actions .edit-dialog-cancel {
+  border: 1px solid #e3e8e3;
+  background: #fff;
+  color: #414b44;
+}
+
+.edit-dialog .edit-dialog-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.edit-dialog-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .category-dialog-heading {

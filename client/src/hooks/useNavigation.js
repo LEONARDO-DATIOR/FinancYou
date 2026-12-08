@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
 function getPage(pathname = window.location.pathname) {
-  if (pathname === "/cadastro") return "cadastro";
-  if (pathname === "/cadastro-despesa") return "cadastro-despesa";
+  if (pathname === "/rendas" || pathname === "/cadastro") return "rendas";
+  if (pathname === "/despesas" || pathname === "/cadastro-despesa") {
+    return "despesas";
+  }
   if (pathname === "/cadastro-gasto-previsto") return "cadastro-gasto-previsto";
-  if (pathname === "/listagem" || pathname === "/rendas") return "listagem";
+  if (pathname === "/listagem") return "listagem";
   return "inicio";
 }
 
