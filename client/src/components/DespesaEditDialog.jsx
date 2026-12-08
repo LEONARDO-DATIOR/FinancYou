@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 export default function DespesaEditDialog({
   despesa,
   categorias,
+  rendas,
+  loadingRendas,
   saving,
   onClose,
   onSave,
@@ -14,6 +16,7 @@ export default function DespesaEditDialog({
     Data: despesa.Data,
     FormaDePagamento: despesa.FormaDePagamento,
     CategoriaID: String(despesa.CategoriaID),
+    RendaID: despesa.RendaID == null ? "" : String(despesa.RendaID),
     Valor: String(despesa.Valor),
   }));
 
@@ -76,6 +79,22 @@ export default function DespesaEditDialog({
             rows="3"
             required
           />
+        </label>
+        <label>
+          Renda referente
+          <select
+            name="RendaID"
+            value={form.RendaID}
+            onChange={updateForm}
+            disabled={loadingRendas}
+          >
+            <option value="">Pendente (sem renda vinculada)</option>
+            {rendas.map((renda) => (
+              <option key={renda.ID} value={String(renda.ID)}>
+                {renda.Nome}
+              </option>
+            ))}
+          </select>
         </label>
         <div className="form-row">
           <label>

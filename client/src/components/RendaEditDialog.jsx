@@ -6,7 +6,7 @@ export default function RendaEditDialog({ renda, saving, onClose, onSave }) {
     TipoDeRenda: renda.TipoDeRenda,
     Nome: renda.Nome,
     Data: renda.Data,
-    Valor: String(renda.Valor),
+    Valor: String(renda.ValorRecebido),
   }));
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export default function RendaEditDialog({ renda, saving, onClose, onSave }) {
             />
           </label>
           <label>
-            Valor (R$)
+            Valor recebido (R$)
             <input
               type="number"
               name="Valor"

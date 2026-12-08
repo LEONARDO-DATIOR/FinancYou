@@ -2,6 +2,8 @@ import CategoriaDialog from "./CategoriaDialog.jsx";
 
 export default function ExpenseForm({
   form,
+  rendas,
+  loadingRendas,
   categorias,
   gastosPrevistos,
   tipos,
@@ -90,6 +92,22 @@ export default function ExpenseForm({
               rows="3"
               required
             />
+          </label>
+          <label>
+            Renda referente
+            <select
+              name="RendaID"
+              value={form.RendaID}
+              onChange={updateForm}
+              disabled={loadingRendas}
+            >
+              <option value="">Pendente (sem renda vinculada)</option>
+              {rendas.map((renda) => (
+                <option key={renda.ID} value={String(renda.ID)}>
+                  {renda.Nome}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="form-row">
             <label>

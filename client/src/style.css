@@ -329,6 +329,56 @@ h2 {
   font-weight: 600;
 }
 
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: #f7faf7;
+}
+
+.renda-detail-link {
+  color: inherit;
+  text-decoration-color: #9ab6a0;
+  text-underline-offset: 3px;
+}
+
+.renda-detail-link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.renda-detail-panel {
+  margin-bottom: 20px;
+  padding: 25px 26px;
+}
+
+.renda-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px 28px;
+  margin: 0;
+}
+
+.renda-detail-fields dt {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.renda-detail-fields dd {
+  margin: 0;
+  color: #28332c;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.renda-detail-expenses {
+  margin-bottom: 20px;
+}
+
 .planned-status-button {
   padding: 7px 10px;
   border: 1px solid #cfe0d3;

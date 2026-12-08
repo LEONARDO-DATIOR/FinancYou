@@ -1,6 +1,6 @@
 const supabase = require("../config/supabase");
 
-const rendaFields = "ID,TipoDeRenda,Nome,Data,Valor";
+const rendaFields = "ID,TipoDeRenda,Nome,Data,ValorRecebido,ValorRestante";
 
 async function findAll() {
   const { data, error } = await supabase
@@ -48,10 +48,7 @@ async function findById(id) {
 }
 
 async function remove(id) {
-  const { error } = await supabase
-    .from("renda")
-    .delete()
-    .eq("ID", id);
+  const { error } = await supabase.from("renda").delete().eq("ID", id);
 
   if (error) throw error;
 }

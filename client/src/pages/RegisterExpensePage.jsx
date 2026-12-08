@@ -4,6 +4,8 @@ import DespesaList from "../components/DespesaList.jsx";
 export default function RegisterExpensePage({
   form,
   despesas,
+  rendas,
+  loadingRendas,
   loading,
   savingUpdate,
   onUpdate,
@@ -34,6 +36,8 @@ export default function RegisterExpensePage({
       </section>
       <DespesaList
         despesas={despesas}
+        rendas={rendas}
+        loadingRendas={loadingRendas}
         categorias={categorias}
         loading={loading}
         saving={savingUpdate}
@@ -42,6 +46,8 @@ export default function RegisterExpensePage({
       />
       <ExpenseForm
         form={form}
+        rendas={rendas}
+        loadingRendas={loadingRendas}
         categorias={categorias}
         gastosPrevistos={gastosPrevistos}
         tipos={tipos}

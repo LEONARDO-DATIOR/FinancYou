@@ -1,7 +1,7 @@
 const supabase = require("../config/supabase");
 
 const despesaFields =
-  "ID,Nome,Motivo,Data,Previsto,FormaDePagamento,CategoriaID,Valor,GastoPrevistoID";
+  "ID,Nome,Motivo,Data,Previsto,FormaDePagamento,CategoriaID,Valor,GastoPrevistoID,RendaID,RendaPendente";
 
 async function findAll() {
   const { data, error } = await supabase
@@ -23,6 +23,7 @@ async function create(despesa) {
       p_data: despesa.Data,
       p_forma_de_pagamento: despesa.FormaDePagamento,
       p_categoria_id: despesa.CategoriaID,
+      p_renda_id: despesa.RendaID,
       p_valor: despesa.Valor,
     });
 
@@ -48,6 +49,7 @@ async function update(id, despesa) {
     p_data: despesa.Data,
     p_forma_de_pagamento: despesa.FormaDePagamento,
     p_categoria_id: despesa.CategoriaID,
+    p_renda_id: despesa.RendaID,
     p_valor: despesa.Valor,
   });
 

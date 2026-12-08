@@ -8,7 +8,7 @@ export default function IncomeList({ rendas, despesas, loading }) {
       nome: renda.Nome,
       detalhe: renda.TipoDeRenda,
       data: renda.Data,
-      valor: renda.Valor,
+      valor: renda.ValorRecebido,
     })),
     ...despesas.map((despesa) => ({
       id: `despesa-${despesa.ID}`,
@@ -36,9 +36,7 @@ export default function IncomeList({ rendas, despesas, loading }) {
       {loading ? (
         <p className="empty-state">Carregando movimentações...</p>
       ) : movimentos.length === 0 ? (
-        <p className="empty-state">
-          Nenhuma renda ou despesa cadastrada.
-        </p>
+        <p className="empty-state">Nenhuma renda ou despesa cadastrada.</p>
       ) : (
         <ul className="income-list">
           {movimentos.map((movimento) => {
@@ -65,10 +63,13 @@ export default function IncomeList({ rendas, despesas, loading }) {
                         <span aria-hidden="true">·</span> {movimento.detalhe}
                       </>
                     )}{" "}
-                    <span aria-hidden="true">·</span> {formatDate(movimento.data)}
+                    <span aria-hidden="true">·</span>{" "}
+                    {formatDate(movimento.data)}
                   </span>
                 </div>
-                <strong className={isDespesa ? "despesa-value" : "income-value"}>
+                <strong
+                  className={isDespesa ? "despesa-value" : "income-value"}
+                >
                   {isDespesa ? "−" : "+"}
                   {currency.format(Number(movimento.valor))}
                 </strong>

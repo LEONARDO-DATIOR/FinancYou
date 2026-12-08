@@ -10,8 +10,8 @@ async function list() {
 }
 
 async function create(input) {
-  const { TipoDeRenda, Nome, Data, Valor } = input ?? {};
-  const parsedValue = Number(Valor);
+  const { TipoDeRenda, Nome, Data } = input ?? {};
+  const parsedValue = Number(input?.ValorRecebido ?? input?.Valor);
 
   if (
     typeof TipoDeRenda !== "string" ||
@@ -34,7 +34,7 @@ async function create(input) {
       TipoDeRenda: TipoDeRenda.trim(),
       Nome: Nome.trim(),
       Data,
-      Valor: parsedValue,
+      ValorRecebido: parsedValue,
     });
   } catch (error) {
     throw new AppError(500, "Não foi possível cadastrar a renda.", error);
@@ -43,8 +43,8 @@ async function create(input) {
 
 async function update(id, input) {
   const parsedID = Number(id);
-  const { TipoDeRenda, Nome, Data, Valor } = input ?? {};
-  const parsedValue = Number(Valor);
+  const { TipoDeRenda, Nome, Data } = input ?? {};
+  const parsedValue = Number(input?.ValorRecebido ?? input?.Valor);
 
   if (
     !Number.isInteger(parsedID) ||
@@ -69,7 +69,7 @@ async function update(id, input) {
       TipoDeRenda: TipoDeRenda.trim(),
       Nome: Nome.trim(),
       Data,
-      Valor: parsedValue,
+      ValorRecebido: parsedValue,
     });
     if (!updated) {
       throw new AppError(404, "Renda não encontrada.");
@@ -77,6 +77,12 @@ async function update(id, input) {
     return updated;
   } catch (error) {
     if (error instanceof AppError) throw error;
+    if (error.code === "23514") {
+      throw new AppError(
+        409,
+        "O valor recebido não pode ser menor que o total já gasto desta renda.",
+      );
+    }
     throw new AppError(500, "Não foi possível atualizar a renda.", error);
   }
 }
@@ -97,11 +103,20 @@ async function remove(id, input) {
     const renda = await rendaRepository.findById(parsedID);
     if (!renda) throw new AppError(404, "Renda não encontrada.");
     if (confirmationName.trim() !== renda.Nome) {
-      throw new AppError(409, "O nome informado não corresponde à renda selecionada.");
+      throw new AppError(
+        409,
+        "O nome informado não corresponde à renda selecionada.",
+      );
     }
     await rendaRepository.remove(parsedID);
   } catch (error) {
     if (error instanceof AppError) throw error;
+    if (error.code === "23503") {
+      throw new AppError(
+        409,
+        "Esta renda está vinculada a despesas. Altere essas despesas para outra renda ou marque-as como pendentes antes de excluí-la.",
+      );
+    }
     throw new AppError(500, "Não foi possível excluir a renda.", error);
   }
 }

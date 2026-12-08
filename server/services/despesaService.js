@@ -19,6 +19,7 @@ async function create(input) {
     FormaDePagamento,
     CategoriaID,
     GastoPrevistoID,
+    RendaID,
   } = input ?? {};
   const parsedValue = Number(Valor);
   const parsedCategoryId = Number(CategoriaID);
@@ -26,6 +27,8 @@ async function create(input) {
     GastoPrevistoID == null || GastoPrevistoID === ""
       ? null
       : Number(GastoPrevistoID);
+  const parsedRendaId =
+    RendaID == null || RendaID === "" ? null : Number(RendaID);
   const formasValidas = [
     "Credito",
     "Debito",
@@ -46,8 +49,11 @@ async function create(input) {
     !formasValidas.includes(FormaDePagamento) ||
     !Number.isInteger(parsedCategoryId) ||
     parsedCategoryId <= 0 ||
+    (parsedRendaId !== null &&
+      (!Number.isInteger(parsedRendaId) || parsedRendaId <= 0)) ||
     (Previsto &&
-      (!Number.isInteger(parsedGastoPrevistoId) || parsedGastoPrevistoId <= 0)) ||
+      (!Number.isInteger(parsedGastoPrevistoId) ||
+        parsedGastoPrevistoId <= 0)) ||
     (!Previsto && parsedGastoPrevistoId !== null) ||
     !Number.isFinite(parsedValue) ||
     parsedValue <= 0
@@ -66,6 +72,8 @@ async function create(input) {
       Previsto,
       FormaDePagamento,
       CategoriaID: parsedCategoryId,
+      RendaID: parsedRendaId,
+      RendaPendente: parsedRendaId === null,
       Valor: parsedValue,
       GastoPrevistoID: parsedGastoPrevistoId,
     });
@@ -76,7 +84,13 @@ async function create(input) {
     if (error.code === "23514") {
       throw new AppError(
         409,
-        "O gasto previsto não possui saldo ou parcelas suficientes para esse valor.",
+        "Saldo insuficiente na renda ou no gasto previsto para esse valor.",
+      );
+    }
+    if (error.code === "23503") {
+      throw new AppError(
+        400,
+        "A renda, categoria ou gasto previsto selecionado não existe.",
       );
     }
     throw new AppError(500, "Não foi possível cadastrar a despesa.", error);
@@ -85,16 +99,12 @@ async function create(input) {
 
 async function update(id, input) {
   const parsedID = Number(id);
-  const {
-    Nome,
-    Motivo,
-    Data,
-    Valor,
-    FormaDePagamento,
-    CategoriaID,
-  } = input ?? {};
+  const { Nome, Motivo, Data, Valor, FormaDePagamento, CategoriaID, RendaID } =
+    input ?? {};
   const parsedValue = Number(Valor);
   const parsedCategoryId = Number(CategoriaID);
+  const parsedRendaId =
+    RendaID == null || RendaID === "" ? null : Number(RendaID);
   const formasValidas = [
     "Credito",
     "Debito",
@@ -116,6 +126,8 @@ async function update(id, input) {
     !formasValidas.includes(FormaDePagamento) ||
     !Number.isInteger(parsedCategoryId) ||
     parsedCategoryId <= 0 ||
+    (parsedRendaId !== null &&
+      (!Number.isInteger(parsedRendaId) || parsedRendaId <= 0)) ||
     !Number.isFinite(parsedValue) ||
     parsedValue <= 0
   ) {
@@ -132,6 +144,7 @@ async function update(id, input) {
       Data,
       FormaDePagamento,
       CategoriaID: parsedCategoryId,
+      RendaID: parsedRendaId,
       Valor: parsedValue,
     });
   } catch (error) {
@@ -141,8 +154,11 @@ async function update(id, input) {
     if (error.code === "23514") {
       throw new AppError(
         409,
-        "O valor não pode ser aplicado ao saldo ou às parcelas pendentes do gasto previsto.",
+        "O valor não pode ser aplicado ao saldo restante da renda ou do gasto previsto.",
       );
+    }
+    if (error.code === "23503") {
+      throw new AppError(400, "A renda ou categoria selecionada não existe.");
     }
     throw new AppError(500, "Não foi possível atualizar a despesa.", error);
   }
@@ -164,14 +180,20 @@ async function remove(id, input) {
     const despesa = await despesaRepository.findById(parsedID);
     if (!despesa) throw new AppError(404, "Despesa não encontrada.");
     if (confirmationName.trim() !== despesa.Nome) {
-      throw new AppError(409, "O nome informado não corresponde à despesa selecionada.");
+      throw new AppError(
+        409,
+        "O nome informado não corresponde à despesa selecionada.",
+      );
     }
     const removed = await despesaRepository.remove(parsedID);
     if (!removed) throw new AppError(404, "Despesa não encontrada.");
   } catch (error) {
     if (error instanceof AppError) throw error;
     if (error.code === "23503") {
-      throw new AppError(409, "A despesa está vinculada a outros dados e não pode ser excluída.");
+      throw new AppError(
+        409,
+        "A despesa está vinculada a outros dados e não pode ser excluída.",
+      );
     }
     throw new AppError(500, "Não foi possível excluir a despesa.", error);
   }

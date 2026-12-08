@@ -5,6 +5,7 @@ import IncomeListPage from "./pages/IncomeListPage.jsx";
 import RegisterIncomePage from "./pages/RegisterIncomePage.jsx";
 import RegisterExpensePage from "./pages/RegisterExpensePage.jsx";
 import RegisterGastoPrevistoPage from "./pages/RegisterGastoPrevistoPage.jsx";
+import RendaDetailPage from "./pages/RendaDetailPage.jsx";
 import { useIncomeForm } from "./hooks/useIncomeForm.js";
 import { useDespesaForm } from "./hooks/useDespesaForm.js";
 import { useGastoPrevistoForm } from "./hooks/useGastoPrevistoForm.js";
@@ -13,13 +14,14 @@ import { useRendas } from "./hooks/useRendas.js";
 import { useDespesas } from "./hooks/useDespesas.js";
 
 export default function AppRoot() {
-  const { page, navigate, goTo } = useNavigation();
+  const { page, rendaId, navigate, goTo } = useNavigation();
   const {
     rendas,
     loading,
     error,
     success,
     saving,
+    refreshRendas,
     createRenda,
     updateRenda,
     deleteRenda,
@@ -94,12 +96,25 @@ export default function AppRoot() {
     const created = await submitDespesa(event);
     if (created) {
       addDespesa(created);
+      await refreshRendas();
       if (created.GastoPrevistoID) await refreshGastosPrevistos();
     }
   }
 
+  async function updateExpense(id, despesa) {
+    const updated = await updateDespesa(id, despesa);
+    if (updated) await refreshRendas();
+    return updated;
+  }
+
+  async function removeExpense(id, confirmation) {
+    const removed = await deleteDespesa(id, confirmation);
+    if (removed) await refreshRendas();
+    return removed;
+  }
+
   const totalRendas = rendas.reduce(
-    (total, renda) => total + Number(renda.Valor),
+    (total, renda) => total + Number(renda.ValorRecebido),
     0,
   );
   const totalDespesas = despesas.reduce(
@@ -145,16 +160,28 @@ export default function AppRoot() {
           onSubmit={submitForm}
           onUpdate={updateRenda}
           onDelete={deleteRenda}
+          onOpen={(id) => goTo(`/rendas/${id}`)}
+        />
+      )}
+      {page === "detalhe-renda" && (
+        <RendaDetailPage
+          renda={rendas.find((item) => String(item.ID) === rendaId)}
+          despesas={despesas.filter((item) => String(item.RendaID) === rendaId)}
+          loadingRendas={loading}
+          loadingDespesas={loadingDespesas}
+          onBack={() => goTo("/rendas")}
         />
       )}
       {page === "despesas" && (
         <RegisterExpensePage
           form={despesaForm}
           despesas={despesas}
+          rendas={rendas}
+          loadingRendas={loading}
           categorias={categorias}
           loading={loadingDespesas}
           savingUpdate={savingUpdateDespesa}
-          onUpdate={updateDespesa}
+          onUpdate={updateExpense}
           gastosPrevistos={gastosPrevistosParaDespesa}
           tipos={tipos}
           categoriaForm={categoriaForm}
@@ -170,7 +197,7 @@ export default function AppRoot() {
           closeCategoriaDialog={closeCategoriaDialog}
           submitCategoria={submitCategoria}
           onSubmit={submitExpense}
-          onDelete={deleteDespesa}
+          onDelete={removeExpense}
         />
       )}
       {page === "cadastro-gasto-previsto" && (

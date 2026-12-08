@@ -3,8 +3,32 @@ CREATE TABLE IF NOT EXISTS public.renda (
   "TipoDeRenda" TEXT NOT NULL,
   "Nome" TEXT NOT NULL,
   "Data" DATE NOT NULL,
-  "Valor" NUMERIC(12, 2) NOT NULL CHECK ("Valor" > 0)
+  "ValorRecebido" NUMERIC(12, 2) NOT NULL,
+  "ValorRestante" NUMERIC(12, 2) NOT NULL
 );
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'renda'
+      AND column_name = 'Valor'
+  ) AND NOT EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'renda'
+      AND column_name = 'ValorRecebido'
+  ) THEN
+    ALTER TABLE public.renda RENAME COLUMN "Valor" TO "ValorRecebido";
+  END IF;
+END $$;
+
+ALTER TABLE public.renda
+  ADD COLUMN IF NOT EXISTS "ValorRecebido" NUMERIC(12, 2),
+  ADD COLUMN IF NOT EXISTS "ValorRestante" NUMERIC(12, 2);
 
 ALTER TABLE public.renda ENABLE ROW LEVEL SECURITY;
 
@@ -99,7 +123,9 @@ CREATE TABLE IF NOT EXISTS public.despesa (
   ),
   "CategoriaID" BIGINT NOT NULL REFERENCES public.categoria("ID") ON DELETE RESTRICT,
   "Valor" NUMERIC(12, 2) NOT NULL CHECK ("Valor" > 0),
-  "GastoPrevistoID" BIGINT
+  "GastoPrevistoID" BIGINT,
+  "RendaID" BIGINT,
+  "RendaPendente" BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 ALTER TABLE public.despesa ENABLE ROW LEVEL SECURITY;
@@ -112,6 +138,13 @@ ALTER TABLE public.despesa
 
 ALTER TABLE public.despesa
   ADD COLUMN IF NOT EXISTS "GastoPrevistoID" BIGINT;
+
+ALTER TABLE public.despesa
+  ADD COLUMN IF NOT EXISTS "RendaID" BIGINT,
+  ADD COLUMN IF NOT EXISTS "RendaPendente" BOOLEAN NOT NULL DEFAULT TRUE;
+
+UPDATE public.despesa
+SET "RendaPendente" = ("RendaID" IS NULL);
 
 ALTER TABLE public.despesa
   DROP CONSTRAINT IF EXISTS despesa_forma_de_pagamento_check;
@@ -128,8 +161,168 @@ ALTER TABLE public.despesa
   FOREIGN KEY ("CategoriaID") REFERENCES public.categoria("ID") ON DELETE RESTRICT;
 
 ALTER TABLE public.despesa
+  DROP CONSTRAINT IF EXISTS despesa_renda_fk,
+  DROP CONSTRAINT IF EXISTS despesa_renda_pendente_check;
+
+ALTER TABLE public.despesa
+  ADD CONSTRAINT despesa_renda_fk
+  FOREIGN KEY ("RendaID") REFERENCES public.renda("ID") ON DELETE RESTRICT,
+  ADD CONSTRAINT despesa_renda_pendente_check
+  CHECK (
+    ("RendaID" IS NULL AND "RendaPendente")
+    OR ("RendaID" IS NOT NULL AND NOT "RendaPendente")
+  );
+
+ALTER TABLE public.despesa
   ALTER COLUMN "FormaDePagamento" SET NOT NULL,
   ALTER COLUMN "CategoriaID" SET NOT NULL;
+
+UPDATE public.renda AS renda
+SET "ValorRestante" = renda."ValorRecebido" - COALESCE((
+    SELECT SUM(despesa."Valor")
+    FROM public.despesa AS despesa
+    WHERE despesa."RendaID" = renda."ID"
+  ), 0)
+WHERE renda."ValorRestante" IS NULL;
+
+ALTER TABLE public.renda
+  ALTER COLUMN "ValorRecebido" SET NOT NULL,
+  ALTER COLUMN "ValorRestante" SET NOT NULL;
+
+ALTER TABLE public.renda
+  DROP CONSTRAINT IF EXISTS renda_valor_recebido_positive_check,
+  DROP CONSTRAINT IF EXISTS renda_valor_restante_check;
+
+ALTER TABLE public.renda
+  ADD CONSTRAINT renda_valor_recebido_positive_check
+    CHECK ("ValorRecebido" > 0),
+  ADD CONSTRAINT renda_valor_restante_check
+    CHECK ("ValorRestante" <= "ValorRecebido");
+
+CREATE OR REPLACE FUNCTION public.inicializar_saldo_renda()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  valor_gasto NUMERIC(12, 2);
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW."ValorRestante" := NEW."ValorRecebido";
+  ELSIF NEW."ValorRecebido" IS DISTINCT FROM OLD."ValorRecebido" THEN
+    valor_gasto := OLD."ValorRecebido" - OLD."ValorRestante";
+
+    IF NEW."ValorRecebido" < valor_gasto THEN
+      RAISE EXCEPTION
+        'O valor recebido não pode ser menor que o total já gasto desta renda.'
+        USING ERRCODE = '23514';
+    END IF;
+
+    NEW."ValorRestante" := NEW."ValorRecebido" - valor_gasto;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS renda_saldo_before_write ON public.renda;
+
+CREATE TRIGGER renda_saldo_before_write
+BEFORE INSERT OR UPDATE OF "ValorRecebido" ON public.renda
+FOR EACH ROW
+EXECUTE FUNCTION public.inicializar_saldo_renda();
+
+CREATE OR REPLACE FUNCTION public.atualizar_saldo_renda_despesa()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  valor_adicional NUMERIC(12, 2);
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW."RendaID" IS NOT NULL THEN
+      UPDATE public.renda
+      SET "ValorRestante" = "ValorRestante" - NEW."Valor"
+      WHERE "ID" = NEW."RendaID"
+        AND "ValorRestante" >= NEW."Valor";
+
+      IF NOT FOUND THEN
+        RAISE EXCEPTION
+          'O valor da despesa excede o saldo restante da renda.'
+          USING ERRCODE = '23514';
+      END IF;
+    END IF;
+
+    RETURN NEW;
+  ELSIF TG_OP = 'DELETE' THEN
+    IF OLD."RendaID" IS NOT NULL THEN
+      UPDATE public.renda
+      SET "ValorRestante" = "ValorRestante" + OLD."Valor"
+      WHERE "ID" = OLD."RendaID";
+    END IF;
+
+    RETURN OLD;
+  END IF;
+
+  IF NEW."RendaID" IS NOT DISTINCT FROM OLD."RendaID" THEN
+    IF NEW."RendaID" IS NOT NULL AND NEW."Valor" IS DISTINCT FROM OLD."Valor" THEN
+      IF NEW."Valor" > OLD."Valor" THEN
+        valor_adicional := NEW."Valor" - OLD."Valor";
+
+        UPDATE public.renda
+        SET "ValorRestante" = "ValorRestante" - valor_adicional
+        WHERE "ID" = NEW."RendaID"
+          AND "ValorRestante" >= valor_adicional;
+
+        IF NOT FOUND THEN
+          RAISE EXCEPTION
+            'O valor da despesa excede o saldo restante da renda.'
+            USING ERRCODE = '23514';
+        END IF;
+      ELSE
+        UPDATE public.renda
+        SET "ValorRestante" = "ValorRestante" + (OLD."Valor" - NEW."Valor")
+        WHERE "ID" = OLD."RendaID";
+      END IF;
+    END IF;
+  ELSE
+    IF OLD."RendaID" IS NOT NULL AND NEW."RendaID" IS NOT NULL THEN
+      PERFORM 1
+      FROM public.renda
+      WHERE "ID" IN (OLD."RendaID", NEW."RendaID")
+      ORDER BY "ID"
+      FOR UPDATE;
+    END IF;
+
+    IF OLD."RendaID" IS NOT NULL THEN
+      UPDATE public.renda
+      SET "ValorRestante" = "ValorRestante" + OLD."Valor"
+      WHERE "ID" = OLD."RendaID";
+    END IF;
+
+    IF NEW."RendaID" IS NOT NULL THEN
+      UPDATE public.renda
+      SET "ValorRestante" = "ValorRestante" - NEW."Valor"
+      WHERE "ID" = NEW."RendaID"
+        AND "ValorRestante" >= NEW."Valor";
+
+      IF NOT FOUND THEN
+        RAISE EXCEPTION
+          'O valor da despesa excede o saldo restante da renda.'
+          USING ERRCODE = '23514';
+      END IF;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS despesa_atualizar_saldo_renda ON public.despesa;
+
+CREATE TRIGGER despesa_atualizar_saldo_renda
+AFTER INSERT OR UPDATE OR DELETE ON public.despesa
+FOR EACH ROW
+EXECUTE FUNCTION public.atualizar_saldo_renda_despesa();
 
 CREATE TABLE IF NOT EXISTS public.gastos_previstos (
   "ID" BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
@@ -284,6 +477,10 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.registrar_despesa_prevista(
+  BIGINT, TEXT, TEXT, DATE, TEXT, BIGINT, NUMERIC
+);
+
 CREATE OR REPLACE FUNCTION public.registrar_despesa_prevista(
   p_gasto_previsto_id BIGINT,
   p_nome TEXT,
@@ -291,6 +488,7 @@ CREATE OR REPLACE FUNCTION public.registrar_despesa_prevista(
   p_data DATE,
   p_forma_de_pagamento TEXT,
   p_categoria_id BIGINT,
+  p_renda_id BIGINT,
   p_valor NUMERIC(12, 2)
 )
 RETURNS JSONB
@@ -339,7 +537,9 @@ BEGIN
     "FormaDePagamento",
     "CategoriaID",
     "Valor",
-    "GastoPrevistoID"
+    "GastoPrevistoID",
+    "RendaID",
+    "RendaPendente"
   )
   VALUES (
     p_nome,
@@ -349,7 +549,9 @@ BEGIN
     p_forma_de_pagamento,
     p_categoria_id,
     p_valor,
-    p_gasto_previsto_id
+    p_gasto_previsto_id,
+    p_renda_id,
+    p_renda_id IS NULL
   )
   RETURNING * INTO despesa_criada;
 
@@ -421,6 +623,10 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.atualizar_despesa(
+  BIGINT, TEXT, TEXT, DATE, TEXT, BIGINT, NUMERIC
+);
+
 CREATE OR REPLACE FUNCTION public.atualizar_despesa(
   p_despesa_id BIGINT,
   p_nome TEXT,
@@ -428,6 +634,7 @@ CREATE OR REPLACE FUNCTION public.atualizar_despesa(
   p_data DATE,
   p_forma_de_pagamento TEXT,
   p_categoria_id BIGINT,
+  p_renda_id BIGINT,
   p_valor NUMERIC(12, 2)
 )
 RETURNS JSONB
@@ -506,6 +713,8 @@ BEGIN
     "Data" = p_data,
     "FormaDePagamento" = p_forma_de_pagamento,
     "CategoriaID" = p_categoria_id,
+    "RendaID" = p_renda_id,
+    "RendaPendente" = p_renda_id IS NULL,
     "Valor" = p_valor
   WHERE "ID" = despesa_atual."ID"
   RETURNING * INTO despesa_atual;

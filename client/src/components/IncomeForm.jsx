@@ -42,7 +42,7 @@ export default function IncomeForm({ form, saving, updateForm, onSubmit }) {
             />
           </label>
           <label>
-            Valor (R$)
+            Valor recebido (R$)
             <input
               type="number"
               name="Valor"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 function getPage(pathname = window.location.pathname) {
+  if (/^\/rendas\/[^/]+$/.test(pathname)) return "detalhe-renda";
   if (pathname === "/rendas" || pathname === "/cadastro") return "rendas";
   if (pathname === "/despesas" || pathname === "/cadastro-despesa") {
     return "despesas";
@@ -12,6 +13,7 @@ function getPage(pathname = window.location.pathname) {
 
 export function useNavigation() {
   const [page, setPage] = useState(() => getPage());
+  const rendaId = window.location.pathname.match(/^\/rendas\/([^/]+)$/)?.[1];
 
   useEffect(() => {
     function syncPage() {
@@ -44,5 +46,5 @@ export function useNavigation() {
     goTo(path);
   }
 
-  return { page, navigate, goTo };
+  return { page, rendaId, navigate, goTo };
 }

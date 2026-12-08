@@ -29,6 +29,16 @@ export function useRendas() {
     loadRendas();
   }, []);
 
+  async function refreshRendas() {
+    try {
+      setRendas(await fetchRendas());
+      return true;
+    } catch (loadError) {
+      setError(loadError.message);
+      return false;
+    }
+  }
+
   async function addRenda(renda) {
     setError("");
     setSuccess("");
@@ -101,6 +111,7 @@ export function useRendas() {
     error,
     success,
     saving,
+    refreshRendas,
     createRenda: addRenda,
     updateRenda: saveRenda,
     deleteRenda: removeRenda,

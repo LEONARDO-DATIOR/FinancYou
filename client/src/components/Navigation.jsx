@@ -20,10 +20,20 @@ export default function Navigation({ page, navigate }) {
       {links.map((link) => (
         <a
           key={link.path}
-          className={page === link.page ? "active" : ""}
+          className={
+            page === link.page ||
+            (page === "detalhe-renda" && link.page === "rendas")
+              ? "active"
+              : ""
+          }
           href={link.path}
           onClick={(event) => navigate(event, link.path)}
-          aria-current={page === link.page ? "page" : undefined}
+          aria-current={
+            page === link.page ||
+            (page === "detalhe-renda" && link.page === "rendas")
+              ? "page"
+              : undefined
+          }
         >
           {link.label}
         </a>

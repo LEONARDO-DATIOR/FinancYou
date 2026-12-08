@@ -14,6 +14,7 @@ const initialForm = (categorias = []) => ({
   Data: getToday(),
   Previsto: false,
   GastoPrevistoID: "",
+  RendaID: "",
   FormaDePagamento: "Dinheiro",
   CategoriaID: categorias[0]?.ID ? String(categorias[0].ID) : "",
   Valor: "",

@@ -36,10 +36,10 @@ Aplicação simples para consultar e cadastrar rendas, despesas e gastos previst
 - `GET /api/gastos-previstos` lista os gastos previstos, incluindo `ValorParcela`, `ValorPendente` e `ParcelasPendentes`.
 - `POST /api/gastos-previstos` cadastra um gasto previsto. Envie `Nome`, `Motivo`, `ValorTotal`, `ValorParcela`, `TipoID`, `TodoMes`, `Parcelas` (inteiro maior que zero), `ValorFixo`, `DiaCobrancaMensal` (de 1 a 31, obrigatório se `TodoMes` for `true`) e `FormaDePagamento` (`Credito`, `Debito`, `Dinheiro`, `Pix`, `Boleto` ou `Outros`). Se `TodoMes` for `true`, o total é calculado por `ValorParcela × Parcelas`; caso contrário, `ValorParcela` corresponde a `ValorTotal`. Os campos pendentes começam iguais ao total e ao número de parcelas.
 - `PATCH /api/gastos-previstos/:id` atualiza `Finalizado` (`true` ou `false`). Ao finalizar, o sistema zera o valor e as parcelas pendentes; ao reabrir, restaura os valores originais.
-- `POST /api/despesas` aceita `GastoPrevistoID` quando `Previsto` for `true`. A despesa e o abatimento do gasto previsto são gravados atomicamente; o valor informado reduz `ValorPendente` e uma parcela é descontada. A última parcela precisa quitar o saldo restante.
-- `PATCH /api/despesas/:id` atualiza nome, motivo, data, forma de pagamento, categoria e valor. Para despesas vinculadas a um gasto previsto, o saldo pendente é recalculado na mesma transação; o vínculo não pode ser alterado, e o valor não pode ser editado quando o gasto previsto já foi finalizado.
+- `POST /api/despesas` aceita `RendaID` opcional e `GastoPrevistoID` quando `Previsto` for `true`. Se `RendaID` não for informado, a despesa fica marcada como pendente de renda. A despesa e o abatimento do gasto previsto são gravados atomicamente; o valor informado reduz `ValorPendente` e uma parcela é descontada. A última parcela precisa quitar o saldo restante.
+- `PATCH /api/despesas/:id` atualiza nome, motivo, data, forma de pagamento, categoria, renda referente e valor. Envie `RendaID: null` para deixar a despesa pendente de renda. Para despesas vinculadas a um gasto previsto, o saldo pendente é recalculado na mesma transação; o vínculo com o gasto previsto não pode ser alterado, e o valor não pode ser editado quando o gasto previsto já foi finalizado.
 
-Para habilitar as alterações de despesas vinculadas, execute novamente [`supabase/schema.sql`](./supabase/schema.sql) no SQL Editor do Supabase para criar a função transacional `public.atualizar_despesa`.
+Execute novamente [`supabase/schema.sql`](./supabase/schema.sql) no SQL Editor do Supabase para adicionar a relação de renda e atualizar as funções transacionais de cadastro e alteração de despesas. Despesas existentes serão marcadas como pendentes de renda.
 
 ## Segurança
 

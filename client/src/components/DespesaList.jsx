@@ -14,6 +14,8 @@ const formaPagamentoLabel = {
 
 export default function DespesaList({
   despesas,
+  rendas,
+  loadingRendas,
   categorias,
   loading,
   saving,
@@ -50,6 +52,7 @@ export default function DespesaList({
                   <th scope="col">Nome</th>
                   <th scope="col">Motivo</th>
                   <th scope="col">Pagamento</th>
+                  <th scope="col">Renda referente</th>
                   <th scope="col">Prevista</th>
                   <th scope="col">Valor</th>
                   <th scope="col">Ações</th>
@@ -62,6 +65,14 @@ export default function DespesaList({
                     <th scope="row">{despesa.Nome}</th>
                     <td>{despesa.Motivo}</td>
                     <td>{formaPagamentoLabel[despesa.FormaDePagamento]}</td>
+                    <td>
+                      {despesa.RendaID == null
+                        ? "Pendente"
+                        : rendas.find(
+                            (renda) =>
+                              String(renda.ID) === String(despesa.RendaID),
+                          )?.Nome ?? "Renda não encontrada"}
+                    </td>
                     <td>{despesa.Previsto ? "Sim" : "Não"}</td>
                     <td>{currency.format(Number(despesa.Valor))}</td>
                     <td className="edit-action-cell">
@@ -100,6 +111,8 @@ export default function DespesaList({
           key={selectedDespesa.ID}
           despesa={selectedDespesa}
           categorias={categorias}
+          rendas={rendas}
+          loadingRendas={loadingRendas}
           saving={saving}
           onClose={() => setSelectedDespesa(null)}
           onSave={onSave}

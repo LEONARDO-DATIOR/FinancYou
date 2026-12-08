@@ -37,6 +37,8 @@ export function createDespesa(despesa) {
     body: JSON.stringify({
       ...despesa,
       CategoriaID: Number(despesa.CategoriaID),
+      RendaID: despesa.RendaID ? Number(despesa.RendaID) : null,
+      RendaPendente: !despesa.RendaID,
       Valor: Number(despesa.Valor),
       GastoPrevistoID: despesa.Previsto
         ? Number(despesa.GastoPrevistoID)
@@ -55,6 +57,7 @@ export function updateDespesa(id, despesa) {
       Data: despesa.Data,
       FormaDePagamento: despesa.FormaDePagamento,
       CategoriaID: Number(despesa.CategoriaID),
+      RendaID: despesa.RendaID ? Number(despesa.RendaID) : null,
       Valor: Number(despesa.Valor),
     }),
   });
