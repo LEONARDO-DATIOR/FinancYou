@@ -10,6 +10,7 @@ export default function RegisterGastoPrevistoPage({
   saving,
   updateForm,
   onToggleFinalizado,
+  onDelete,
   onSubmit,
 }) {
   return (
@@ -23,7 +24,9 @@ export default function RegisterGastoPrevistoPage({
         gastosPrevistos={gastosPrevistos}
         loading={loadingGastosPrevistos}
         updatingID={updatingGastoID}
+        saving={saving}
         onToggleFinalizado={onToggleFinalizado}
+        onDelete={onDelete}
       />
       <section
         className="panel form-panel form-page"

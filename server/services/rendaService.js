@@ -81,6 +81,31 @@ async function update(id, input) {
   }
 }
 
+async function remove(id, input) {
+  const parsedID = Number(id);
+  const confirmationName = input?.Nome;
+
+  if (
+    !Number.isInteger(parsedID) ||
+    parsedID <= 0 ||
+    typeof confirmationName !== "string"
+  ) {
+    throw new AppError(400, "Informe o nome da renda para confirmar.");
+  }
+
+  try {
+    const renda = await rendaRepository.findById(parsedID);
+    if (!renda) throw new AppError(404, "Renda não encontrada.");
+    if (confirmationName.trim() !== renda.Nome) {
+      throw new AppError(409, "O nome informado não corresponde à renda selecionada.");
+    }
+    await rendaRepository.remove(parsedID);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(500, "Não foi possível excluir a renda.", error);
+  }
+}
+
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -92,4 +117,4 @@ function isValidDate(value) {
   );
 }
 
-module.exports = { list, create, update };
+module.exports = { list, create, update, remove };

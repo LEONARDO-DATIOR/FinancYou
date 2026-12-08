@@ -36,4 +36,24 @@ async function update(id, renda) {
   return data;
 }
 
-module.exports = { findAll, create, update };
+async function findById(id) {
+  const { data, error } = await supabase
+    .from("renda")
+    .select(rendaFields)
+    .eq("ID", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+async function remove(id) {
+  const { error } = await supabase
+    .from("renda")
+    .delete()
+    .eq("ID", id);
+
+  if (error) throw error;
+}
+
+module.exports = { findAll, create, update, findById, remove };

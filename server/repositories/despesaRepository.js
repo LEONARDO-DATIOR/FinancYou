@@ -55,4 +55,41 @@ async function update(id, despesa) {
   return data;
 }
 
-module.exports = { findAll, create, update };
+async function findById(id) {
+  const { data, error } = await supabase
+    .from("despesa")
+    .select(despesaFields)
+    .eq("ID", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+async function remove(id) {
+  const { data, error } = await supabase
+    .from("despesa")
+    .select("ID,GastoPrevistoID")
+    .eq("ID", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return false;
+
+  if (data.GastoPrevistoID) {
+    const { error: rpcError } = await supabase.rpc("remover_despesa", {
+      p_despesa_id: id,
+    });
+    if (rpcError) throw rpcError;
+  } else {
+    const { error: deleteError } = await supabase
+      .from("despesa")
+      .delete()
+      .eq("ID", id);
+    if (deleteError) throw deleteError;
+  }
+
+  return true;
+}
+
+module.exports = { findAll, create, update, findById, remove };

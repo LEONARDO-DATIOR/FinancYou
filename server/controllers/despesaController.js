@@ -15,4 +15,9 @@ async function update(request, response) {
   return response.json(despesa);
 }
 
-module.exports = { list, create, update };
+async function remove(request, response) {
+  await despesaService.remove(request.params.id, request.body);
+  return response.status(204).send();
+}
+
+module.exports = { list, create, update, remove };

@@ -131,4 +131,35 @@ async function updateFinalizado(id, input) {
   }
 }
 
-module.exports = { list, create, updateFinalizado };
+async function remove(id, input) {
+  const parsedId = Number(id);
+  const confirmationName = input?.Nome;
+
+  if (
+    !Number.isInteger(parsedId) ||
+    parsedId <= 0 ||
+    typeof confirmationName !== "string"
+  ) {
+    throw new AppError(400, "Informe o nome do gasto previsto para confirmar.");
+  }
+
+  try {
+    const gastoPrevisto = await gastoPrevistoRepository.findById(parsedId);
+    if (!gastoPrevisto) throw new AppError(404, "Gasto previsto não encontrado.");
+    if (confirmationName.trim() !== gastoPrevisto.Nome) {
+      throw new AppError(409, "O nome informado não corresponde ao gasto previsto selecionado.");
+    }
+    await gastoPrevistoRepository.remove(parsedId);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    if (error.code === "23503") {
+      throw new AppError(
+        409,
+        "Este gasto previsto possui despesas vinculadas e não pode ser excluído.",
+      );
+    }
+    throw new AppError(500, "Não foi possível excluir o gasto previsto.", error);
+  }
+}
+
+module.exports = { list, create, updateFinalizado, remove };

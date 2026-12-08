@@ -356,6 +356,36 @@ h2 {
   text-align: right;
 }
 
+.row-action-buttons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.delete-item-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #efcaca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a83b3b;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.delete-item-button:hover:not(:disabled) {
+  background: #fde7e7;
+}
+
+.delete-item-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .edit-item-button {
   display: inline-grid;
   width: 34px;
@@ -706,6 +736,16 @@ h2 {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
+}
+
+.delete-confirm-warning {
+  margin: 0;
+  color: #414b44;
+  line-height: 1.5;
+}
+
+.edit-dialog .edit-dialog-actions .delete-confirm-button {
+  background: #b94a48;
 }
 
 .category-dialog-heading {

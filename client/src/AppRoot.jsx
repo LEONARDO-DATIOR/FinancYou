@@ -22,6 +22,7 @@ export default function AppRoot() {
     saving,
     createRenda,
     updateRenda,
+    deleteRenda,
   } = useRendas();
   const {
     despesas,
@@ -31,6 +32,7 @@ export default function AppRoot() {
     saving: savingUpdateDespesa,
     addDespesa,
     updateDespesa,
+    deleteDespesa,
   } = useDespesas();
   const { form, updateForm, resetForm } = useIncomeForm();
   const {
@@ -68,6 +70,7 @@ export default function AppRoot() {
     success: gastoPrevistoSuccess,
     updateForm: updateGastoPrevistoForm,
     setGastoPrevistoFinalizado,
+    deleteGastoPrevisto,
     submitGastoPrevisto,
   } = useGastoPrevistoForm();
 
@@ -141,6 +144,7 @@ export default function AppRoot() {
           updateForm={updateForm}
           onSubmit={submitForm}
           onUpdate={updateRenda}
+          onDelete={deleteRenda}
         />
       )}
       {page === "despesas" && (
@@ -166,6 +170,7 @@ export default function AppRoot() {
           closeCategoriaDialog={closeCategoriaDialog}
           submitCategoria={submitCategoria}
           onSubmit={submitExpense}
+          onDelete={deleteDespesa}
         />
       )}
       {page === "cadastro-gasto-previsto" && (
@@ -179,6 +184,7 @@ export default function AppRoot() {
           saving={savingGastoPrevisto}
           updateForm={updateGastoPrevistoForm}
           onToggleFinalizado={setGastoPrevistoFinalizado}
+          onDelete={deleteGastoPrevisto}
           onSubmit={submitGastoPrevisto}
         />
       )}

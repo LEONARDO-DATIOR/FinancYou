@@ -1,12 +1,18 @@
+import { useState } from "react";
 import { currency } from "../utils/formatters.js";
+import DeleteConfirmDialog from "./DeleteConfirmDialog.jsx";
 
 export default function GastoPrevistoList({
   gastosPrevistos,
   loading,
   updatingID,
+  saving,
   onToggleFinalizado,
+  onDelete,
 }) {
+  const [gastoToDelete, setGastoToDelete] = useState(null);
   return (
+    <>
     <section
       className="panel list-panel planned-expense-list"
       aria-labelledby="planned-expense-list-title"
@@ -36,6 +42,7 @@ export default function GastoPrevistoList({
                 <th scope="col">Parcelas pendentes</th>
                 <th scope="col">Valor fixo</th>
                 <th scope="col">Finalizado</th>
+                <th scope="col">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -65,6 +72,18 @@ export default function GastoPrevistoList({
                           : "Marcar finalizado"}
                     </button>
                   </td>
+                  <td className="edit-action-cell">
+                    <button
+                      type="button"
+                      className="delete-item-button"
+                      aria-label={`Excluir gasto previsto ${gasto.Nome}`}
+                      title="Excluir gasto previsto"
+                      onClick={() => setGastoToDelete(gasto)}
+                      disabled={updatingID !== null}
+                    >
+                      ×
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -72,5 +91,16 @@ export default function GastoPrevistoList({
         </div>
       )}
     </section>
+      {gastoToDelete && (
+        <DeleteConfirmDialog
+          key={gastoToDelete.ID}
+          item={gastoToDelete}
+          itemType="gasto previsto"
+          deleting={saving}
+          onClose={() => setGastoToDelete(null)}
+          onConfirm={onDelete}
+        />
+      )}
+    </>
   );
 }

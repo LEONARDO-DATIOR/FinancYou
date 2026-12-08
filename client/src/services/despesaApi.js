@@ -1,5 +1,6 @@
 async function request(path, options) {
   const response = await fetch(path, options);
+  if (response.status === 204) return null;
   const result = await response.json();
 
   if (!response.ok) {
@@ -56,5 +57,13 @@ export function updateDespesa(id, despesa) {
       CategoriaID: Number(despesa.CategoriaID),
       Valor: Number(despesa.Valor),
     }),
+  });
+}
+
+export function deleteDespesa(id, confirmation) {
+  return request(`/api/despesas/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(confirmation),
   });
 }

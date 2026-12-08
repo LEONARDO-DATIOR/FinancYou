@@ -148,6 +148,35 @@ async function update(id, input) {
   }
 }
 
+async function remove(id, input) {
+  const parsedID = Number(id);
+  const confirmationName = input?.Nome;
+
+  if (
+    !Number.isInteger(parsedID) ||
+    parsedID <= 0 ||
+    typeof confirmationName !== "string"
+  ) {
+    throw new AppError(400, "Informe o nome da despesa para confirmar.");
+  }
+
+  try {
+    const despesa = await despesaRepository.findById(parsedID);
+    if (!despesa) throw new AppError(404, "Despesa não encontrada.");
+    if (confirmationName.trim() !== despesa.Nome) {
+      throw new AppError(409, "O nome informado não corresponde à despesa selecionada.");
+    }
+    const removed = await despesaRepository.remove(parsedID);
+    if (!removed) throw new AppError(404, "Despesa não encontrada.");
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    if (error.code === "23503") {
+      throw new AppError(409, "A despesa está vinculada a outros dados e não pode ser excluída.");
+    }
+    throw new AppError(500, "Não foi possível excluir a despesa.", error);
+  }
+}
+
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -159,4 +188,4 @@ function isValidDate(value) {
   );
 }
 
-module.exports = { list, create, update };
+module.exports = { list, create, update, remove };

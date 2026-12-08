@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { currency, formatDate } from "../utils/formatters.js";
 import RendaEditDialog from "./RendaEditDialog.jsx";
+import DeleteConfirmDialog from "./DeleteConfirmDialog.jsx";
 
-export default function RendaList({ rendas, loading, saving, onSave }) {
+export default function RendaList({
+  rendas,
+  loading,
+  saving,
+  onSave,
+  onDelete,
+}) {
   const [selectedRenda, setSelectedRenda] = useState(null);
+  const [rendaToDelete, setRendaToDelete] = useState(null);
 
   return (
     <>
@@ -43,27 +51,28 @@ export default function RendaList({ rendas, loading, saving, onSave }) {
                     <td>{renda.TipoDeRenda}</td>
                     <td>{currency.format(Number(renda.Valor))}</td>
                     <td className="edit-action-cell">
-                      <button
-                        type="button"
-                        className="edit-item-button"
-                        aria-label={`Editar renda ${renda.Nome}`}
-                        title="Editar renda"
-                        onClick={() => setSelectedRenda(renda)}
-                      >
-                        <svg
-                          aria-hidden="true"
-                          viewBox="0 0 24 24"
-                          fill="none"
+                      <div className="row-action-buttons">
+                        <button
+                          type="button"
+                          className="edit-item-button"
+                          aria-label={`Editar renda ${renda.Nome}`}
+                          title="Editar renda"
+                          onClick={() => setSelectedRenda(renda)}
                         >
-                          <path
-                            d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1.8"
-                          />
-                        </svg>
-                      </button>
+                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                            <path d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="delete-item-button"
+                          aria-label={`Excluir renda ${renda.Nome}`}
+                          title="Excluir renda"
+                          onClick={() => setRendaToDelete(renda)}
+                        >
+                          ×
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -79,6 +88,16 @@ export default function RendaList({ rendas, loading, saving, onSave }) {
           saving={saving}
           onClose={() => setSelectedRenda(null)}
           onSave={onSave}
+        />
+      )}
+      {rendaToDelete && (
+        <DeleteConfirmDialog
+          key={rendaToDelete.ID}
+          item={rendaToDelete}
+          itemType="renda"
+          deleting={saving}
+          onClose={() => setRendaToDelete(null)}
+          onConfirm={onDelete}
         />
       )}
     </>

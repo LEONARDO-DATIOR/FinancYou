@@ -10,6 +10,7 @@ export default function RegisterIncomePage({
   updateForm,
   onSubmit,
   onUpdate,
+  onDelete,
 }) {
   return (
     <>
@@ -23,6 +24,7 @@ export default function RegisterIncomePage({
         loading={loading}
         saving={savingUpdate}
         onSave={onUpdate}
+        onDelete={onDelete}
       />
       <IncomeForm
         form={form}

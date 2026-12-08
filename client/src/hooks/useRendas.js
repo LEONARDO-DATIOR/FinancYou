@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   createRenda,
+  deleteRenda,
   fetchRendas,
   updateRenda,
 } from "../services/rendaApi.js";
@@ -76,6 +77,24 @@ export function useRendas() {
     }
   }
 
+  async function removeRenda(id, confirmation) {
+    setError("");
+    setSuccess("");
+    setSaving(true);
+
+    try {
+      await deleteRenda(id, confirmation);
+      setRendas((current) => current.filter((item) => item.ID !== id));
+      setSuccess("Renda excluída com sucesso.");
+      return true;
+    } catch (deleteError) {
+      setError(deleteError.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return {
     rendas,
     loading,
@@ -84,5 +103,6 @@ export function useRendas() {
     saving,
     createRenda: addRenda,
     updateRenda: saveRenda,
+    deleteRenda: removeRenda,
   };
 }

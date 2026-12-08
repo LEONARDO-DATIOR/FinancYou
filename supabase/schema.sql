@@ -357,6 +357,70 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.remover_despesa(
+  p_despesa_id BIGINT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  despesa_atual public.despesa%ROWTYPE;
+  gasto_atual public.gastos_previstos%ROWTYPE;
+  saldo_atualizado NUMERIC(12, 2);
+  parcelas_atualizadas INTEGER;
+BEGIN
+  SELECT *
+  INTO despesa_atual
+  FROM public.despesa
+  WHERE "ID" = p_despesa_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Despesa não encontrada.' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF despesa_atual."GastoPrevistoID" IS NOT NULL THEN
+    SELECT *
+    INTO gasto_atual
+    FROM public.gastos_previstos
+    WHERE "ID" = despesa_atual."GastoPrevistoID"
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Gasto previsto não encontrado.' USING ERRCODE = 'P0002';
+    END IF;
+
+    saldo_atualizado := ROUND(
+      gasto_atual."ValorPendente" + despesa_atual."Valor",
+      2
+    );
+
+    IF saldo_atualizado > gasto_atual."ValorTotal" THEN
+      RAISE EXCEPTION
+        'O saldo do gasto previsto foi alterado desde o registro da despesa.'
+        USING ERRCODE = '23514';
+    END IF;
+
+    parcelas_atualizadas := CASE
+      WHEN saldo_atualizado = 0 THEN 0
+      ELSE GREATEST(gasto_atual."ParcelasPendentes" + 1, 1)
+    END;
+
+    UPDATE public.gastos_previstos
+    SET
+      "ValorPendente" = saldo_atualizado,
+      "ParcelasPendentes" = parcelas_atualizadas,
+      "Finalizado" = FALSE
+    WHERE "ID" = gasto_atual."ID";
+  END IF;
+
+  DELETE FROM public.despesa
+  WHERE "ID" = despesa_atual."ID";
+
+  RETURN to_jsonb(despesa_atual);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.atualizar_despesa(
   p_despesa_id BIGINT,
   p_nome TEXT,

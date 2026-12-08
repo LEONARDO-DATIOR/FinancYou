@@ -1,5 +1,6 @@
 async function request(path, options) {
   const response = await fetch(path, options);
+  if (response.status === 204) return null;
   const result = await response.json();
 
   if (!response.ok) {
@@ -26,5 +27,13 @@ export function updateRenda(id, renda) {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...renda, Valor: Number(renda.Valor) }),
+  });
+}
+
+export function deleteRenda(id, confirmation) {
+  return request(`/api/rendas/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(confirmation),
   });
 }

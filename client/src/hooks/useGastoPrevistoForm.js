@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchTipos } from "../services/tipoApi.js";
 import {
   createGastoPrevisto,
+  deleteGastoPrevisto,
   fetchGastosPrevistos,
   updateGastoPrevistoFinalizado,
 } from "../services/gastoPrevistoApi.js";
@@ -171,6 +172,28 @@ export function useGastoPrevistoForm() {
     }
   }
 
+  async function removeGastoPrevisto(id, confirmation) {
+    if (updatingGastoID !== null) return false;
+
+    setError("");
+    setSuccess("");
+    setSaving(true);
+
+    try {
+      await deleteGastoPrevisto(id, confirmation);
+      setGastosPrevistos((current) =>
+        current.filter((item) => item.ID !== id),
+      );
+      setSuccess("Gasto previsto excluído com sucesso.");
+      return true;
+    } catch (deleteError) {
+      setError(deleteError.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return {
     form,
     tipos,
@@ -184,6 +207,7 @@ export function useGastoPrevistoForm() {
     updateForm,
     refreshGastosPrevistos,
     setGastoPrevistoFinalizado,
+    deleteGastoPrevisto: removeGastoPrevisto,
     submitGastoPrevisto,
   };
 }

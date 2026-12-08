@@ -7,6 +7,7 @@ export default function RegisterExpensePage({
   loading,
   savingUpdate,
   onUpdate,
+  onDelete,
   categorias,
   gastosPrevistos,
   tipos,
@@ -37,6 +38,7 @@ export default function RegisterExpensePage({
         loading={loading}
         saving={savingUpdate}
         onSave={onUpdate}
+        onDelete={onDelete}
       />
       <ExpenseForm
         form={form}

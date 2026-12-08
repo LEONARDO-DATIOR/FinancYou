@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { currency, formatDate } from "../utils/formatters.js";
 import DespesaEditDialog from "./DespesaEditDialog.jsx";
+import DeleteConfirmDialog from "./DeleteConfirmDialog.jsx";
 
 const formaPagamentoLabel = {
   Credito: "Crédito",
@@ -17,8 +18,10 @@ export default function DespesaList({
   loading,
   saving,
   onSave,
+  onDelete,
 }) {
   const [selectedDespesa, setSelectedDespesa] = useState(null);
+  const [despesaToDelete, setDespesaToDelete] = useState(null);
 
   return (
     <>
@@ -62,27 +65,28 @@ export default function DespesaList({
                     <td>{despesa.Previsto ? "Sim" : "Não"}</td>
                     <td>{currency.format(Number(despesa.Valor))}</td>
                     <td className="edit-action-cell">
-                      <button
-                        type="button"
-                        className="edit-item-button"
-                        aria-label={`Editar despesa ${despesa.Nome}`}
-                        title="Editar despesa"
-                        onClick={() => setSelectedDespesa(despesa)}
-                      >
-                        <svg
-                          aria-hidden="true"
-                          viewBox="0 0 24 24"
-                          fill="none"
+                      <div className="row-action-buttons">
+                        <button
+                          type="button"
+                          className="edit-item-button"
+                          aria-label={`Editar despesa ${despesa.Nome}`}
+                          title="Editar despesa"
+                          onClick={() => setSelectedDespesa(despesa)}
                         >
-                          <path
-                            d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1.8"
-                          />
-                        </svg>
-                      </button>
+                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                            <path d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="delete-item-button"
+                          aria-label={`Excluir despesa ${despesa.Nome}`}
+                          title="Excluir despesa"
+                          onClick={() => setDespesaToDelete(despesa)}
+                        >
+                          ×
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -99,6 +103,16 @@ export default function DespesaList({
           saving={saving}
           onClose={() => setSelectedDespesa(null)}
           onSave={onSave}
+        />
+      )}
+      {despesaToDelete && (
+        <DeleteConfirmDialog
+          key={despesaToDelete.ID}
+          item={despesaToDelete}
+          itemType="despesa"
+          deleting={saving}
+          onClose={() => setDespesaToDelete(null)}
+          onConfirm={onDelete}
         />
       )}
     </>

@@ -18,4 +18,9 @@ async function updateFinalizado(request, response) {
   return response.json(gastoPrevisto);
 }
 
-module.exports = { list, create, updateFinalizado };
+async function remove(request, response) {
+  await gastoPrevistoService.remove(request.params.id, request.body);
+  return response.status(204).send();
+}
+
+module.exports = { list, create, updateFinalizado, remove };

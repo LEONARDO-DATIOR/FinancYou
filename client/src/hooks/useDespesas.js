@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { fetchDespesas, updateDespesa } from "../services/despesaApi.js";
+import {
+  deleteDespesa,
+  fetchDespesas,
+  updateDespesa,
+} from "../services/despesaApi.js";
 
 export function useDespesas() {
   const [despesas, setDespesas] = useState([]);
@@ -56,6 +60,24 @@ export function useDespesas() {
     }
   }
 
+  async function removeDespesa(id, confirmation) {
+    setError("");
+    setSuccess("");
+    setSaving(true);
+
+    try {
+      await deleteDespesa(id, confirmation);
+      setDespesas((current) => current.filter((item) => item.ID !== id));
+      setSuccess("Despesa excluída com sucesso.");
+      return true;
+    } catch (deleteError) {
+      setError(deleteError.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return {
     despesas,
     loading,
@@ -64,5 +86,6 @@ export function useDespesas() {
     saving,
     addDespesa,
     updateDespesa: saveDespesa,
+    deleteDespesa: removeDespesa,
   };
 }

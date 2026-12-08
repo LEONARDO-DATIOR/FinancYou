@@ -34,4 +34,24 @@ async function updateFinalizado(id, Finalizado) {
   return data;
 }
 
-module.exports = { findAll, create, updateFinalizado };
+async function findById(id) {
+  const { data, error } = await supabase
+    .from("gastos_previstos")
+    .select(gastoPrevistoFields)
+    .eq("ID", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+async function remove(id) {
+  const { error } = await supabase
+    .from("gastos_previstos")
+    .delete()
+    .eq("ID", id);
+
+  if (error) throw error;
+}
+
+module.exports = { findAll, create, updateFinalizado, findById, remove };

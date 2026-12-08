@@ -1,5 +1,6 @@
 async function request(path, options) {
   const response = await fetch(path, options);
+  if (response.status === 204) return null;
   const result = await response.json();
 
   if (!response.ok) {
@@ -35,5 +36,13 @@ export function updateGastoPrevistoFinalizado(id, Finalizado) {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Finalizado }),
+  });
+}
+
+export function deleteGastoPrevisto(id, confirmation) {
+  return request(`/api/gastos-previstos/${id}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(confirmation),
   });
 }
