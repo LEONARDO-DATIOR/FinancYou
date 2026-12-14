@@ -9,19 +9,26 @@ Aplicação simples para consultar e cadastrar rendas, despesas e gastos previst
 
 ## Configuração
 
-1. No SQL Editor do Supabase, execute o conteúdo de [`supabase/schema.sql`](./supabase/schema.sql) para criar as tabelas da aplicação, incluindo `public.gastos_previstos`. Se o banco já estiver configurado, execute o script novamente para aplicar alterações idempotentes ao schema.
-2. Na raiz do projeto, crie seu arquivo de ambiente a partir do exemplo:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Preencha `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` no `.env`, usando os dados do projeto Supabase. A chave `service_role` fica apenas no servidor; nunca a coloque no React nem em variáveis `VITE_*`.
-4. Instale as dependências e inicie a API e o front-end:
+1. Instale as dependências na raiz e no front-end:
 
    ```bash
    npm install
    npm --prefix client install
+   ```
+
+2. Configure e aplique o banco com o Supabase CLI:
+
+   ```bash
+   npx supabase --workdir infra login
+   npm run db:link -- --project-ref <id-do-projeto>
+   npm run db:migration:up:remote
+   ```
+
+   A migration inicial em [`infra/supabase/migrations/20261214183600_initial_schema.sql`](./infra/supabase/migrations/20261214183600_initial_schema.sql) cria o schema completo, incluindo `public.gastos_previstos`. Ela também pode ser aplicada a bancos que já usam o schema anterior do projeto, pois seu SQL é idempotente; o CLI registra a versão aplicada no histórico remoto.
+3. Configure `.env.development` para desenvolvimento local (`SUPABASE_URL=http://127.0.0.1:54321` e a `SERVICE_ROLE_KEY` exibida por `npm run db:start`). O `.env.production` usa os dados do projeto Supabase hospedado. Ambos são ignorados pelo Git. `npm run dev` carrega o arquivo de desenvolvimento; `npm start` carrega o de produção. A chave `service_role` fica apenas no servidor; nunca a coloque no React nem em variáveis `VITE_*`.
+4. Inicie a API e o front-end:
+
+   ```bash
    npm run dev
    ```
 
@@ -39,7 +46,20 @@ Aplicação simples para consultar e cadastrar rendas, despesas e gastos previst
 - `POST /api/despesas` aceita `RendaID` opcional e `GastoPrevistoID` quando `Previsto` for `true`. Se `RendaID` não for informado, a despesa fica marcada como pendente de renda. A despesa e o abatimento do gasto previsto são gravados atomicamente; o valor informado reduz `ValorPendente` e uma parcela é descontada. A última parcela precisa quitar o saldo restante.
 - `PATCH /api/despesas/:id` atualiza nome, motivo, data, forma de pagamento, categoria, renda referente e valor. Envie `RendaID: null` para deixar a despesa pendente de renda. Para despesas vinculadas a um gasto previsto, o saldo pendente é recalculado na mesma transação; o vínculo com o gasto previsto não pode ser alterado, e o valor não pode ser editado quando o gasto previsto já foi finalizado.
 
-Execute novamente [`supabase/schema.sql`](./supabase/schema.sql) no SQL Editor do Supabase para adicionar a relação de renda e atualizar as funções transacionais de cadastro e alteração de despesas. Despesas existentes serão marcadas como pendentes de renda.
+## Migrations do banco
+
+O Supabase CLI está instalado como dependência de desenvolvimento e configurado em [`infra/supabase/`](./infra/supabase/). As migrations ficam em [`infra/supabase/migrations/`](./infra/supabase/migrations/) e são versionadas pelo histórico do Supabase.
+
+- A stack local inteira é iniciada pelo CLI (`npm run db:start`), que gerencia os containers Docker conforme `infra/supabase/config.jsonc`; não usamos um `compose.yaml` separado para evitar duplicar a configuração do Supabase.
+- URLs locais padrão: API REST em `http://127.0.0.1:54321`, Postgres em `127.0.0.1:54322`, Studio em `http://127.0.0.1:54323` e Mailpit em `http://127.0.0.1:54324`.
+- Para apontar a aplicação para o Supabase local, configure no `.env` `SUPABASE_URL=http://127.0.0.1:54321` e `SUPABASE_SERVICE_ROLE_KEY` com a chave `SERVICE_ROLE_KEY` exibida pelo CLI. Não versione o `.env`.
+- Criar uma migration: `npm run db:migration:new -- adicionar_campo`.
+- Aplicar migrations pendentes no banco local: `npm run db:migration:up` (inicie os serviços com `npm run db:start`; requer Docker).
+- Aplicar migrations pendentes no projeto remoto vinculado: `npm run db:migration:up:remote`.
+- Alternativamente, usar o comando de publicação do CLI no banco remoto: `npm run db:push`.
+- Encerrar os serviços locais: `npm run db:stop`.
+
+O fluxo remoto requer autenticação (`npx supabase --workdir infra login`) e vínculo do projeto (`npm run db:link -- --project-ref <id-do-projeto>`). Ao aplicar a migration inicial em um banco existente, despesas sem renda vinculada serão marcadas como pendentes de renda, e as funções transacionais de cadastro e alteração de despesas serão atualizadas.
 
 ## Segurança
 

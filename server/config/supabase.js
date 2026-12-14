@@ -5,7 +5,7 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
   throw new Error(
-    "Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no arquivo .env.",
+    "Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente do processo ou nos arquivos .env.development/.env.production.",
   );
 }
 
