@@ -1,4 +1,4 @@
-const rendaRepository = require("../repositories/rendaRepository");
+const { rendaRepository } = require("../repositories");
 const AppError = require("../utils/AppError");
 
 async function list() {

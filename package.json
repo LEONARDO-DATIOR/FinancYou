@@ -2,25 +2,25 @@
   "name": "financ-you",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplicação para cadastrar e consultar rendas com Supabase",
+  "description": "Aplicação para cadastrar e consultar rendas com PostgreSQL local e Supabase em produção",
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "cross-env NODE_ENV=development node --watch server/index.js",
     "dev:web": "npm --prefix client run dev",
     "start": "cross-env NODE_ENV=production node server/index.js",
     "build": "npm --prefix client run build",
-    "db:start": "supabase --workdir infra start",
-    "db:stop": "supabase --workdir infra stop",
-    "db:link": "supabase --workdir infra link",
+    "db:start": "docker compose -p financyou -f infra/postgres.compose.yaml up -d --wait",
+    "db:open": "docker compose -p financyou -f infra/postgres.compose.yaml exec db psql -U postgres",
+    "db:stop": "docker compose -p financyou -f infra/postgres.compose.yaml down",
     "db:migration:new": "supabase --workdir infra migration new",
-    "db:migration:up": "supabase --workdir infra migration up",
-    "db:migration:up:remote": "supabase --workdir infra migration up --remote",
-    "db:push": "supabase --workdir infra db push --remote"
+    "db:migration:up": "node scripts/migrate-local.js",
+    "db:migration:up:remote": "supabase --workdir infra migration up --remote"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "dotenv": "^16.6.1",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

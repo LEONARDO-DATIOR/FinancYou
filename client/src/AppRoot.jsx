@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import AppShell from "./components/AppShell.jsx";
-import HomePage from "./pages/HomePage.jsx";
-import IncomeListPage from "./pages/IncomeListPage.jsx";
-import RegisterIncomePage from "./pages/RegisterIncomePage.jsx";
-import RegisterExpensePage from "./pages/RegisterExpensePage.jsx";
-import RegisterGastoPrevistoPage from "./pages/RegisterGastoPrevistoPage.jsx";
-import RendaDetailPage from "./pages/RendaDetailPage.jsx";
+import AppShell from "./components/AppShell/AppShell.jsx";
+import HomePage from "./pages/HomePage/HomePage.jsx";
+import IncomeListPage from "./pages/IncomeListPage/IncomeListPage.jsx";
+import RegisterIncomePage from "./pages/RegisterIncomePage/RegisterIncomePage.jsx";
+import RegisterExpensePage from "./pages/RegisterExpensePage/RegisterExpensePage.jsx";
+import RegisterGastoPrevistoPage from "./pages/RegisterGastoPrevistoPage/RegisterGastoPrevistoPage.jsx";
+import RendaDetailPage from "./pages/RendaDetailPage/RendaDetailPage.jsx";
 import { useIncomeForm } from "./hooks/useIncomeForm.js";
 import { useDespesaForm } from "./hooks/useDespesaForm.js";
 import { useGastoPrevistoForm } from "./hooks/useGastoPrevistoForm.js";

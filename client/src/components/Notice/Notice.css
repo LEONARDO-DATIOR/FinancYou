@@ -1,0 +1,18 @@
+.notice {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.notice.error {
+  border: 1px solid #f1d0cc;
+  background: #fff3f1;
+  color: #9c3429;
+}
+
+.notice.success {
+  border: 1px solid #cce5d2;
+  background: #eff9f1;
+  color: #24643d;
+}

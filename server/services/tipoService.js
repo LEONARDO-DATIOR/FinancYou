@@ -1,4 +1,4 @@
-const tipoRepository = require("../repositories/tipoRepository");
+const { tipoRepository } = require("../repositories");
 const AppError = require("../utils/AppError");
 
 async function list() {

@@ -1,0 +1,19 @@
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: #f7faf7;
+}
+
+.renda-detail-link {
+  color: inherit;
+  text-decoration-color: #9ab6a0;
+  text-underline-offset: 3px;
+}
+
+.renda-detail-link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}

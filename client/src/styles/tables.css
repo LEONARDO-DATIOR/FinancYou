@@ -1,0 +1,88 @@
+.planned-expense-list {
+  margin-bottom: 20px;
+}
+
+.planned-table-wrap {
+  overflow-x: auto;
+}
+
+.planned-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.planned-table th,
+.planned-table td {
+  padding: 13px 10px;
+  border-top: 1px solid #f0f2f0;
+  white-space: nowrap;
+}
+
+.planned-table thead th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.planned-table tbody th {
+  color: #28332c;
+  font-weight: 600;
+}
+
+.edit-action-cell {
+  width: 1%;
+  text-align: right;
+}
+
+.row-action-buttons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.delete-item-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #efcaca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #a83b3b;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.delete-item-button:hover:not(:disabled) {
+  background: #fde7e7;
+}
+
+.delete-item-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.edit-item-button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #cfe0d3;
+  border-radius: 8px;
+  background: #eff6f0;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+
+.edit-item-button:hover {
+  background: #e2efe5;
+}
+
+.edit-item-button svg {
+  width: 17px;
+  height: 17px;
+}

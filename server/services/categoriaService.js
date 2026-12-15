@@ -1,5 +1,4 @@
-const categoriaRepository = require("../repositories/categoriaRepository");
-const tipoRepository = require("../repositories/tipoRepository");
+const { categoriaRepository, tipoRepository } = require("../repositories");
 const AppError = require("../utils/AppError");
 
 async function list() {

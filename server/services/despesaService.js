@@ -1,4 +1,4 @@
-const despesaRepository = require("../repositories/despesaRepository");
+const { despesaRepository } = require("../repositories");
 const AppError = require("../utils/AppError");
 
 async function list() {

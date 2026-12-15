@@ -1,5 +1,4 @@
-const gastoPrevistoRepository = require("../repositories/gastoPrevistoRepository");
-const tipoRepository = require("../repositories/tipoRepository");
+const { gastoPrevistoRepository, tipoRepository } = require("../repositories");
 const AppError = require("../utils/AppError");
 
 const formasValidas = [

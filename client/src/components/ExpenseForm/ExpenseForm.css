@@ -1,0 +1,28 @@
+.category-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.category-select-row {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+
+.category-select-row select {
+  flex: 1;
+}
+
+.form-panel .category-add-button {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  margin: 0;
+  border: 1px solid #cfe0d3;
+  background: #eff6f0;
+  color: var(--green-dark);
+  font-size: 22px;
+  line-height: 1;
+}
+
